@@ -23,3 +23,9 @@ spec:
         path: doc.data_session_directory
       - name: scan_no
         path: doc.scan_file
+      - name: tiled_id
+        default: "abcd-1234"
+      - name: beamline
+        default: "p51"
+      - name: data_dir
+        default: cm44254-1
