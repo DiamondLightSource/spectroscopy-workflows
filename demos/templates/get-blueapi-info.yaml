@@ -44,9 +44,9 @@ spec:
           limits:
             memory: 2Gi
       volumes:
-        - name: session
-          hostPath:
-            path: "{{`{{ workflow.parameters.visitdir }}`}}"
+      - name: session
+        hostPath:
+          path: "{{`{{ workflow.parameters.visitdir }}`}}"
           type: Directory
       outputs:
         artifacts:
