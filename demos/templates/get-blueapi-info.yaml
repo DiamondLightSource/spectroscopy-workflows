@@ -31,7 +31,7 @@ spec:
         source: |
            echo '{{ .Files.Get "notebooks/get-blueapi-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
             python -m papermill /tmp/notebook.ipynb /tmp/notebook.ipynb \
-            -p message "{{`{{workflow.parameters.message}}`}}"
+            -p message '{{`{{workflow.parameters.message}}`}}'
             python -m nbconvert --to html --output notebook --output-dir /tmp /tmp/notebook.ipynb
         volumeMounts:
           - name: tmp
