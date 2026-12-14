@@ -34,4 +34,4 @@ spec:
           - |
             curl -X POST \
             "${GRAPH_URL}" -H 'Content-Type: application/json' \
-            -- data '{"query":"query WorkflowTemplates\n($filter:WorkflowTemplatesFilter) {\n  workflowTemplates(filter:$filter) {\n    nodes {\n      title\n    }\n  }\n}","variables":{"filter":{"scienceGroup":"SPECTROSCOPY"}},"operationName":"WorkflowTemplates"}'
+            -- data '{"query":"query Templates {workflowTemplates(filter:{scienceGroup:[SPECTROSCOPY]}) {nodes {title}}"}'

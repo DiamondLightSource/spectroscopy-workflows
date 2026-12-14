@@ -27,6 +27,7 @@ spec:
         path: doc.scan_file
       - name: tiled_id
         default: "abcd-1234"
+        # path: doc.task_id
       - name: beamline
         default: "p51"
       - name: data_dir
