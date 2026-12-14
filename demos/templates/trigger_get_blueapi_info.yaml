@@ -4,14 +4,23 @@ kind: ClusterTriggerTemplate
 
 metadata:
   name: p51-trigger-get-blueapi-info
+
   labels:
     workflows.diamond.ac.uk/source: message-bus
     workflows.diamond.ac.uk/beamline: p51
+    workflows.diamond.ac.uk/science-group-spectroscopy: "true"
+  
+  annotations:
+    workflows.diamond.ac.uk/repository: |
+        "https://github.com/DiamondLightSource/spectroscopy-workflows"
+  
 
 spec:
   eventName: p51-message
 
   workflow:
+    # hopefully a notebook will run listing all the key-value pairs in the message and
+    # save it to JSON.
     template: get-blueapi-info
     triggerOnMessageType: stop
 
