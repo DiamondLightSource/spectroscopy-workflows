@@ -8,20 +8,11 @@ metadata:
   labels:
     workflows.diamond.ac.uk/source: message-bus
     workflows.diamond.ac.uk/beamline: p51
-    workflows.diamond.ac.uk/science-group-spectroscopy: "true"
-
-  annotations:
-    workflows.argoproj.io/title: "Trigger Spectroscopy Graph Query"
-    workflows.argoproj.io/description: |
-      Trigger graph query on scan stop message.
-    workflows.diamond.ac.uk/repository: |
-      "https://github.com/DiamondLightSource/spectroscopy-workflows"
 
 spec:
   eventName: p51-message
 
   workflow:
-    lifetime: 24h
     # the workflow will just list the templates in spectroscopy group.
     template: spectroscopy-graph-query
     triggerOnMessageType: stop
