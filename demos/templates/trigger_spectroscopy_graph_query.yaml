@@ -13,6 +13,7 @@ spec:
 
   workflow:
     lifetime: 24h
+    # the workflow will just list the templates in spectroscopy group.
     template: spectroscopy-graph-query
     triggerOnMessageType: stop
 

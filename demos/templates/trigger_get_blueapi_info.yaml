@@ -12,6 +12,8 @@ spec:
   eventName: p51-message
 
   workflow:
+    # hopefully a notebook will run listing all the key-value pairs in the message and
+    # save it to JSON.
     template: get-blueapi-info
     triggerOnMessageType: stop
 
