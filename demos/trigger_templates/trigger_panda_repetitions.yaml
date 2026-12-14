@@ -1,1 +1,25 @@
 # trigger the panda-repetitions workflow from signal from p51:
+apiVersion: workflows.diamond.ac.uk/v1alpha1
+kind: ClusterTriggerTemplate
+
+metadata:
+  name: trigger-panda-repetitions
+  labels:
+    workflows.diamond.ac.uk/source: message-bus
+    workflows.diamond.ac.uk/beamline: p51
+
+spec:
+  eventName: p51-message
+
+  workflow:
+    lifetime: 72h
+    template: panda-repetitions
+    triggerOnMessageType: stop # or start!
+    # filters:
+      # leaving this field for now.
+
+    parameters:
+      - name: visitdir
+        path: doc.data_session_directory
+      - name: scan_no
+        path: doc.scan_file
