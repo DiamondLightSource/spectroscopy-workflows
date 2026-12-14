@@ -8,6 +8,7 @@ metadata:
   labels:
     workflows.diamond.ac.uk/source: message-bus
     workflows.diamond.ac.uk/beamline: p51
+    workflows.diamond.ac.uk/science-group-spectroscopy: "true"
 
   annotations:
     workflows.diamond.ac.uk/repository: |
