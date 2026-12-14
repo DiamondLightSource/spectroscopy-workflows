@@ -31,7 +31,10 @@ spec:
         image: curlimages/curl:8.12.1
         command: [sh, -c]
         args:
-          - |
-            curl -X POST \
-            "${GRAPH_URL}" -H 'Content-Type: application/json' \
-            --data '{"query": "query workflowTemplates(filter:{scienceGroup:SPECTROSCOPY})}{nodes {title}}"}'
+          - |  
+            curl -X POST "${GRAPH_URL}" \
+            -H 'Accept: application/json, multipart/mixed' \
+            -H 'content-type: application/json' \
+            --data-raw '{"query":"query workflowTemplates {\n  workflowTemplates(filter: {scienceGroup: SPECTROSCOPY}) {\n    nodes {\n      title\n    }\n  }\n}\n\nmutation makeTrigger {\n  createTrigger(templateRef: \"p51-trigger-panda-repetitions\") {\n    name\n  }\n}\n\nquery listTriggers {\n  triggers {\n    edges {\n      node {\n        beamline\n        name\n      }\n    }\n  }\n}","variables":{"filter":{"scienceGroup":"SPECTROSCOPY"}},"operationName":"listTriggers"}'
+
+            
