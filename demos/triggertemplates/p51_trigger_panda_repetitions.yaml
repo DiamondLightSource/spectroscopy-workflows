@@ -12,14 +12,22 @@ spec:
   eventName: p51-message
 
   workflow:
-    lifetime: 72h
+    lifetime: 24h
     template: panda-repetitions
     triggerOnMessageType: stop # or start!
     # filters:
       # leaving this field for now.
+    retryBehaviour:
+      numRetries: 0
 
     parameters:
       - name: visitdir
         path: doc.data_session_directory
       - name: scan_no
         path: doc.scan_file
+      - name: tiled_id
+        default: "abcd-1234"
+      - name: beamline
+        default: "p51"
+      - name: data_dir
+        default: cm44254-1
