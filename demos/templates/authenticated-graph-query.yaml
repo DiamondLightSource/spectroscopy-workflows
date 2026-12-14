@@ -1,0 +1,37 @@
+# following example of making an authenticated graphql query from the Workflows examples.
+
+apiVersion: argoproj.io/v1alpha1
+kind: ClusterWorkflowTemplate
+metadata:
+  name: authenticated-graph-query
+  labels:
+    workflows.diamond.ac.uk/science-group-spectroscopy: "true"
+  annotations:
+    workflows.argoproj.io/title: "Authenticated GraphQL Query"
+    workflows.argoproj.io/description: |
+      "Example template to query the graph."
+    workflows.diamond.ac.uk/repository: |
+        "https://github.com/DiamondLightSource/spectroscopy-workflows"
+
+spec:
+  entrypoint: start
+  arguments:
+    parameters:
+      - name: visitdir
+        valueFrom: 
+          configMapKeyRef:
+            name: sessionspaces
+            key: data_directory
+  templates:
+    - name: start
+      metadata:
+        annotations:
+          workflows.diamond.ac.uk/authenticated: "true"
+        container:
+          image: curlimages/curl:8.12.1
+          command: [sh, -c]
+          args:
+            - |
+              curl -X POST \
+              "${GRAPH_URL}" -H 'Content-Type: application/json' \
+              -- data '{"query": "query WorkflowTemplates(filter:{scienceGroup:SPECTROSCOPY}){ nodes { title description arguments } }"}'

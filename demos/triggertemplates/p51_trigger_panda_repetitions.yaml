@@ -12,7 +12,7 @@ spec:
   eventName: p51-message
 
   workflow:
-    lifetime: 72h
+    lifetime: 24h
     template: panda-repetitions
     triggerOnMessageType: stop # or start!
     # filters:
