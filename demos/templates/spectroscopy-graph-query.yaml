@@ -35,6 +35,5 @@ spec:
             curl -X POST "${GRAPH_URL}" \
             -H 'Accept: application/json, multipart/mixed' \
             -H 'content-type: application/json' \
-            --data-raw '{"query":"query workflowTemplates {\n  workflowTemplates(filter: {scienceGroup: SPECTROSCOPY}) {\n    nodes {\n      title\n }}"}'
-
+            --data-raw '{"query": "query workflowTemplates(filter: {scienceGroup:SPECTROSCOPY}){nodes {title}}"}'
             
