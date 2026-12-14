@@ -9,7 +9,7 @@ metadata:
   annotations:
     workflows.argoproj.io/title: "Authenticated GraphQL Query (spectroscopy)"
     workflows.argoproj.io/description: |
-      "Example template to query the graph for some workflow template information."
+      Example template to query the graph for some workflow template information.
     workflows.diamond.ac.uk/repository: |
         "https://github.com/DiamondLightSource/spectroscopy-workflows"
 
@@ -34,4 +34,4 @@ spec:
           - |
             curl -X POST \
             "${GRAPH_URL}" -H 'Content-Type: application/json' \
-            -- data '{"query":"query Templates {workflowTemplates(filter:{scienceGroup:[SPECTROSCOPY]}) {nodes {title}}"}'
+            --data '{"query": "query spectroscopyTemplates{workflowTemplates(filter:{scienceGroup:["SPECTROSCOPY"]})}nodes {title}}"}'

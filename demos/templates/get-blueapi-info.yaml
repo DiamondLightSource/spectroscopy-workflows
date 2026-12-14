@@ -1,0 +1,70 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ClusterWorkflowTemplate
+
+metadata:
+  name: get-blueapi-info
+  labels:
+    workflows.diamond.ac.uk/science-group-spectroscopy: "true"
+  annotations:
+    workflows.argoproj.io/title: "Get BlueAPI Info"
+    workflows.argoproj.io/description: |
+      Print out and save (to JSON) a message from a trigger event.
+    workflows.diamond.ac.uk/repository: |
+      "https://github.com/DiamondLightSource/spectroscopy-workflows"
+  
+spec:
+  entrypoint: get-message
+  arguments:
+    parameters:
+      - name: visitdir
+        valueFrom:
+          configMapKeyRef:
+            name: sessionspaces
+            key: data_directory
+      - name: message
+
+  templates:
+    - name: get-message
+      script:
+        image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
+        command: [bash]
+        source: |
+           echo '{{ .Files.Get "notebooks/get-blueapi-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
+            python -m papermill /tmp/notebook.ipynb /tmp/notebook.ipynb \
+            -p message "{{`{{workflow.parameters.message}}`}}"
+            python -m nbconvert --to html --output notebook --output-dir /tmp /tmp/notebook.ipynb
+        volumeMounts:
+          - name: tmp
+            mountPath: /tmp
+          - name: session
+            mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
+        resources:
+          requests:
+            memory: 1Gi
+          limits:
+            memory: 2Gi
+      volumes:
+      - name: session
+        hostPath:
+          path: "{{`{{ workflow.parameters.visitdir }}`}}"
+          type: Directory
+      outputs:
+        artifacts:
+          - name: notebook
+            path: /tmp/notebook.html
+            archive:
+              none: {}
+          - name: message
+            path: /tmp/message.json
+            archive:
+              none: {}
+
+  volumeClaimTemplates:
+  - metadata:
+      name: tmp
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi
+      storageClassName: netapp
