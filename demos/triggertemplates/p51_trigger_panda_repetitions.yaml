@@ -17,6 +17,8 @@ spec:
     triggerOnMessageType: stop # or start!
     # filters:
       # leaving this field for now.
+    retryBehaviour:
+      numRetries: 0
 
     parameters:
       - name: visitdir
