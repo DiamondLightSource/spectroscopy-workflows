@@ -27,11 +27,11 @@ spec:
       metadata:
         annotations:
           workflows.diamond.ac.uk/authenticated: "true"
-        container:
-          image: curlimages/curl:8.12.1
-          command: [sh, -c]
-          args:
-            - |
-              curl -X POST \
-              "${GRAPH_URL}" -H 'Content-Type: application/json' \
-              -- data '{"query": "query WorkflowTemplates(filter:{scienceGroup:SPECTROSCOPY}){ nodes { title description arguments } }"}'
+      container:
+        image: curlimages/curl:8.12.1
+        command: [sh, -c]
+        args:
+          - |
+            curl -X POST \
+            "${GRAPH_URL}" -H 'Content-Type: application/json' \
+            -- data '{"query": "query WorkflowTemplates(filter:{scienceGroup:SPECTROSCOPY}){ nodes { title description arguments } }"}'
