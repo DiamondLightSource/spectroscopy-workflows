@@ -4,11 +4,12 @@ kind: ClusterTriggerTemplate
 
 metadata:
   name: p51-trigger-spectroscopy-graph-query
+  
   labels:
     workflows.diamond.ac.uk/source: message-bus
     workflows.diamond.ac.uk/beamline: p51
 
-    annotations:
+  annotations:
     workflows.argoproj.io/title: "Trigger Spectroscopy Graph Query"
     workflows.argoproj.io/description: |
       Trigger graph query on scan stop message.
