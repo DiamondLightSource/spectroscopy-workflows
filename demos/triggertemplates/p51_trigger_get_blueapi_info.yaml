@@ -1,0 +1,22 @@
+# trigger the get-blueapi-info template:
+apiVersion: workflows.diamond.ac.uk/v1alpha1
+kind: ClusterTriggerTemplate
+
+metadata:
+  name: p51-trigger-get-blueapi-info
+  labels:
+    workflows.diamond.ac.uk/source: message-bus
+    workflows.diamond.ac.uk/beamline: p51
+
+spec:
+  eventName: p51-message
+
+  workflow:
+    template: get-blueapi-info
+    triggerOnMessageType: stop
+
+    parameters:
+      - name: visitdir
+        path: doc.data_session_directory
+      - name: message
+        path: doc
