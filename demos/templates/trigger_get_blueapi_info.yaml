@@ -8,6 +8,14 @@ metadata:
     workflows.diamond.ac.uk/source: message-bus
     workflows.diamond.ac.uk/beamline: p51
 
+    annotations:
+    workflows.argoproj.io/title: "Trigger Get BlueAPI Info"
+    workflows.argoproj.io/description: |
+      Trigger the get-blueapi-info workflow to run on stop message.
+    workflows.diamond.ac.uk/repository: |
+      "https://github.com/DiamondLightSource/spectroscopy-workflows"
+  
+
 spec:
   eventName: p51-message
 
