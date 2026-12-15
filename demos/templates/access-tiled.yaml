@@ -15,6 +15,17 @@ metadata:
 
 spec:
   entrypoint: launch-tiled
+
+  volumeClaimTemplates:
+    - metadata:
+        name: tmp
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 500Mi
+        storageClassName: netapp
+  
   
   templates:
     - name: launch-tiled
