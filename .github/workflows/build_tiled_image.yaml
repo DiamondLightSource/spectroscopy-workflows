@@ -2,9 +2,9 @@ name: Publish Tiled Image
 on:
   release:
     types: [published]
-  push:
-    branches:
-      - main
+  # push:
+  #   branches:
+  #     - main
   # pull_request:
   #   branches:
   #     - main

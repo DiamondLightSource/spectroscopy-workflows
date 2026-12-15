@@ -2,9 +2,9 @@ name: Publish Toolbox Image
 on:
   release:
     types: [published]
-  push:
-    branches:
-      - main
+  # push:
+  #   branches:
+  #     - main
   # pull_request:
   #   branches:
   #     - main
@@ -35,7 +35,7 @@ jobs:
         uses: docker/metadata-action@v5.8.0
         with:
           images: |
-            ${{ env.REGISTRY }}${{ env.IMAGE_BASE }}/toolbox
+            ${{ env.REGISTRY }}${{ env.IMAGE_BASE }}
 
       - name: Build and push Docker image
         id: push
@@ -50,6 +50,6 @@ jobs:
       - name: Generate artifact attestation for root image
         uses: actions/attest-build-provenance@v2
         with:
-          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/toolbox
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
