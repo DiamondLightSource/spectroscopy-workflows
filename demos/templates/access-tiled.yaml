@@ -26,7 +26,6 @@ spec:
             storage: 500Mi
         storageClassName: netapp
   
-  
   templates:
     - name: launch-tiled
       metadata:
@@ -49,7 +48,9 @@ spec:
             mountPath: /tmp
             
         source: |
-          pip install papermill \
+          uv venv \
+          source .venv/bin/activate \
+          uv pip install papermill \
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
           python -m papermill /tmp/tiled-nb.ipynb \
           python -m nbconvert --to html --output notebook --output-dir /tmp /tmp/tiled-nb.ipynb
