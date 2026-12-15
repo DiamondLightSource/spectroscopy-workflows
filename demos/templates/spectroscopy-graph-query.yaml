@@ -7,7 +7,7 @@ metadata:
   labels:
     workflows.diamond.ac.uk/science-group-spectroscopy: "true"
   annotations:
-    workflows.argoproj.io/title: "Authenticated GraphQL Query (spectroscopy)"
+    workflows.argoproj.io/title: Authenticated GraphQL Query (spectroscopy)
     workflows.argoproj.io/description: |
       Example template to query the graph for some workflow template information.
     workflows.diamond.ac.uk/repository: |

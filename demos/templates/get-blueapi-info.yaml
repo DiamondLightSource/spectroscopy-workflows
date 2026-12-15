@@ -6,7 +6,7 @@ metadata:
   labels:
     workflows.diamond.ac.uk/science-group-spectroscopy: "true"
   annotations:
-    workflows.argoproj.io/title: "Get BlueAPI Info"
+    workflows.argoproj.io/title: Get BlueAPI Info
     workflows.argoproj.io/description: |
       Print out and save (to JSON) a message from a trigger event.
     workflows.diamond.ac.uk/repository: |
