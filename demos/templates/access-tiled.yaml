@@ -23,7 +23,8 @@ spec:
           workflows.diamond.ac.uk/authenticated: "true"
       script:
         image: ghcr.io/bluesky/tiled:latest
-        command: ["python"]
+        command: [bash]
+
         resources:
           requests:
             cpu: 100m
@@ -31,23 +32,18 @@ spec:
           limits:
             cpu: "1"
             memory: 1Gi
+
+        volumeMounts:
+          - name: tmp
+            mountPath: /tmp
+            
         source: |
-          import os; from itertools import islice
-          from tiled.client import from_uri
-          import httpx2 as httpx
-
-          class WorkflowsAuth(httpx.Auth):
-              """No-op auth: the platform attaches the authenticated user's
-              credentials to requests sent through TILED_URL, so don't attempt
-              a separate login flow."""
-
-              def auth_flow(self, request):
-                  yield request
-          
-          client = from_uri( os.environ["TILED_URL"],
-                    auth=WorkflowsAuth() )
-
-                    
-          print(f"Connected to Tiled catalog: {client}")
-
-          print(f"Top-level nodes are: {list(islice(client, 10))}")
+          echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
+          python -m papermill /tmp/tiled-nb.ipynb \
+          python -m nbconvert --to html --output notebook --output-dir /tmp /tmp/tiled-nb.ipynb
+      outputs:
+        artifacts:
+          - name: notebook
+            path: /tmp/tiled-nb.html
+            archive:
+              none: {}
