@@ -5,7 +5,7 @@ metadata:
   labels:
     workflows.diamond.ac.uk/science-group-spectroscopy: "true"
   annotations:
-    workflows.argoproj.io/title: "Panda Repetitions Routine"
+    workflows.argoproj.io/title: Panda Repetitions Routine
     workflows.argoproj.io/description: |
       An example notebook to run some basic analysis on 
       panda data in /p51.

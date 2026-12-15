@@ -5,7 +5,7 @@ metadata:
   labels:
     workflows.diamond.ac.uk/science-group-spectroscopy: "true"
   annotations:
-    workflows.argoproj.io/title: "Example Autoprocessing Routines"
+    workflows.argoproj.io/title: Example Autoprocessing Routines
     workflows.argoproj.io/description: |
         Run b18 snr + repetitions routines from autoprocessing notebooks.
         This will either use fake data or Cu formate scans in the directory: 

@@ -1,0 +1,53 @@
+# following the tiled-access example from workflows
+
+apiVersion: argoproj.io/v1alpha1
+kind: ClusterWorkflowTemplate
+metadata:
+  name: access-tiled-demo
+  labels:
+    workflows.diamond.ac.uk/science-group-spectroscopy: "true"
+  annotations:
+    workflows.argoproj.io/title: Tiled Access Demo
+    workflows.argoproj.io/description: |
+      Launch a tiled client instance using the authenticated-workflow feature.
+    workflows.diamond.ac.uk/repository: |
+        "https://github.com/DiamondLightSource/spectroscopy-workflows"
+
+spec:
+  entrypoint: launch-tiled
+  
+  templates:
+    - name: launch-tiled
+      metadata:
+        annotations:
+          workflows.diamond.ac.uk/authenticated: "true"
+      script:
+        image: ghcr.io/bluesky/tiled:latest
+        command: ["python"]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: "1"
+            memory: 1Gi
+        source: |
+          import os; from itertools import islice
+          from tiled.client import from_uri
+          import httpx2 as httpx
+
+          class WorkflowsAuth(httpx.Auth):
+              """No-op auth: the platform attaches the authenticated user's
+              credentials to requests sent through TILED_URL, so don't attempt
+              a separate login flow."""
+
+              def auth_flow(self, request):
+                  yield request
+          
+          client = from_uri( os.environ["TILED_URL"],
+                    auth=WorkflowsAuth() )
+
+                    
+          print(f"Connected to Tiled catalog: {client}")
+
+          print(f"Top-level nodes are: {list(islice(client, 10))}")
