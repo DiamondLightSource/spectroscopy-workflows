@@ -48,8 +48,8 @@ spec:
             mountPath: /tmp
             
         source: |
-          python -m venv .venv
-          source .venv/bin/activate \
+          python -m venv /tmp/.venv
+          source /tmp/.venv/bin/activate \
           pip install papermill \
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
           python -m papermill /tmp/tiled-nb.ipynb \
