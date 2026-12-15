@@ -32,7 +32,7 @@ jobs:
         uses: docker/metadata-action@v5.8.0
         with:
           images: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}
+            ${{ env.REGISTRY }}toolbox:/${{ env.IMAGE_BASE }}
 
       - name: Build and push Docker image
         id: push
@@ -47,6 +47,6 @@ jobs:
       - name: Generate artifact attestation for root image
         uses: actions/attest-build-provenance@v2
         with:
-          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}
+          subject-name: ${{ env.REGISTRY }}/toolbox:${{ env.IMAGE_BASE }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
