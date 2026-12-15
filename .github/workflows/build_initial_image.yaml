@@ -1,4 +1,4 @@
-name: Publish Image
+name: Publish Toolbox Image
 on:
   release:
     types: [published]

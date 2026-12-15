@@ -2,5 +2,5 @@ FROM ghcr.io/bluesky/tiled:latest
 
 WORKDIR .
 
-RUN uv pip install papermill
+RUN pip install --no-cache-dir papermill
 
