@@ -49,6 +49,7 @@ spec:
             mountPath: /tmp
             
         source: |
+          pip install papermill \
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
           python -m papermill /tmp/tiled-nb.ipynb \
           python -m nbconvert --to html --output notebook --output-dir /tmp /tmp/tiled-nb.ipynb
