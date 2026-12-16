@@ -54,7 +54,7 @@ spec:
           uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
       outputs:
         artifacts:
-          - name: notebook
+          - name: tiled-nb
             path: /tmp/tiled-nb.html
             archive:
               none: {}
