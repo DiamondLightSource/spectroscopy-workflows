@@ -47,22 +47,6 @@ spec:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [bash]
 
-        resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
-          limits:
-            cpu: "1"
-            memory: 1Gi
-
-        volumeMounts:
-          - name: tmp
-            mountPath: /tmp
-          - name: session
-            mountPath: "{{ `{{workflow.parameters.visit}}` }}"
-          - name: data
-            mountPath: /data
-            
         source: |
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
 
@@ -73,16 +57,30 @@ spec:
           -p visit "{{ `{{workflow.parameters.visit}}` }}" \
           -p tiled_id "{{ `{{workflow.parameters.tiled_id}}` }}"
           uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
-                
+        
+        resources:
+          requests:
+            memory: 1Gi
+          limits:
+            memory: 2Gi
+
+        volumeMounts:
+          - name: tmp
+            mountPath: /tmp
+          - name: session
+            mountPath: "{{ `{{workflow.parameters.visit}}` }}"
+          - name: data
+            mountPath: /data
+            
       volumes:
-        - name: session
-          hostPath:
-            path: "{{`{{ workflow.parameters.visit }}`}}"
-            type: Directory
-        - name: data
-          hostPath:
-            path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visit_id}}`}}"
-            type: Directory
+      - name: session
+        hostPath:
+          path: "{{`{{ workflow.parameters.visit }}`}}"
+          type: Directory
+      - name: data
+        hostPath:
+          path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visit_id}}`}}"
+          type: Directory
 
       outputs:
         artifacts:
