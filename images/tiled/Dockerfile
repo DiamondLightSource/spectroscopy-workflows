@@ -14,6 +14,8 @@ RUN uv pip install papermill ipython ipykernel nbconvert jupyter tiled[client]
 
 COPY . /app
 
+RUN --mount=type=cache,target=/root/.cache/uv
+
 ENV PATH=/app/.venv/bin:$PATH
 
 ENTRYPOINT []
