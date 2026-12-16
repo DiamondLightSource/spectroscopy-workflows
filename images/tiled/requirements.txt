@@ -1,0 +1,10 @@
+papermill
+ipython
+ipykernel
+nbconvert
+jupyter
+tiled[client]
+numpy
+scipy
+h5py
+sklearn

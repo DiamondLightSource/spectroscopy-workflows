@@ -2,6 +2,8 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm
 
 WORKDIR /app
 
+COPY requirements.txt /app/requirements.txt
+
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
 ENV UV_NO_DEV=1
@@ -13,7 +15,7 @@ ENV UV_FROZEN=1
 
 RUN uv venv
 
-RUN uv pip install papermill ipython ipykernel nbconvert jupyter tiled[client]
+RUN uv pip install -r requirements.txt
 
 COPY . /app
 
