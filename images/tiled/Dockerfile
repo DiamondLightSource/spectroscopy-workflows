@@ -7,8 +7,11 @@ ENV UV_LINK_MODE=copy
 ENV UV_NO_DEV=1
 ENV UV_TOOL_BIN_DIR=/usr/local/bin
 ENV PYTHONUNBUFFERED=1
+ENV UV_CACHE_DIR=/tmp/uv-cache
 
 RUN uv venv
+
+RUN uv pip install papermill ipython ipykernel nbconvert jupyter tiled[client]
 
 COPY . /app
 
