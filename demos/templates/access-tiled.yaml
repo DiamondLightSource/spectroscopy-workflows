@@ -25,7 +25,19 @@ spec:
           requests:
             storage: 500Mi
         storageClassName: netapp
-    
+
+  arguments:
+    parameters:
+      - name: visit
+        valueFrom:
+          configMapKeyRef:
+            name: sessionspaces
+            key: data_directory
+      - name: tiled_id
+      - name: beamline
+      - name: visit_id
+      - name: year
+            
   templates:
     - name: launch-tiled
       metadata:
@@ -46,16 +58,47 @@ spec:
         volumeMounts:
           - name: tmp
             mountPath: /tmp
+          - name: session
+            mountPath: "{{ `{{workflow.parameters.visit}}` }}"
+          - name: data
+            mountPath: /data
             
         source: |
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
 
           ipykernel install --sys-prefix --name python3 --display-name "Python 3"
-          papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3
+          papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3 \
+          -p beamline "{{ `{{workflow.parameters.beamline}}` }}"  \
+          -p sesion "{{ `{{workflow.parameters.visit_id}}` }}" \
+          -p visit "{{ `{{workflow.parameters.visit}}` }}" \
+          -p tiled_id "{{ `{{workflow.parameters.tiled_id}}` }}"
           uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
+                
+      volumes:
+        - name: session
+          hostPath:
+            path: "{{`{{ workflow.parameters.visit }}`}}"
+            type: Directory
+        - name: data
+          hostPath:
+            path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visit_id}}`}}"
+            type: Directory
+
       outputs:
         artifacts:
           - name: tiled-nb
             path: /tmp/tiled-nb.html
+            archive:
+              none: {}
+          - name: plot
+            path: /tmp/plot_result.png
+            archive:
+              none: {}
+          - name: pca_plot
+            path: /tmp/plot_pca.png
+            archive:
+              none: {}
+          - name: report
+            path: /tmp/report.json
             archive:
               none: {}
