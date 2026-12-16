@@ -47,7 +47,6 @@ spec:
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [bash]
-
         source: |
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
 
@@ -70,14 +69,14 @@ spec:
           - name: tmp
             mountPath: /tmp
           - name: session
-            mountPath: "{{ `{{workflow.parameters.visitdir}}` }}"
+            mountPath: "{{ `{{ workflows.parameters.visitdir }}` }}"
           - name: data
             mountPath: /data
             
       volumes:
       - name: session
         hostPath:
-          path: "{{`{{ workflow.parameters.visitdir }}`}}"
+          path: "{{ `{{ workflow.parameters.visitdir }}` }}"
           type: Directory
       - name: data
         hostPath:
