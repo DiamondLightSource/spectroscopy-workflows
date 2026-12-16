@@ -11,7 +11,7 @@ metadata:
     workflows.argoproj.io/description: |
       Launch a tiled client instance using the authenticated-workflow feature.
     workflows.diamond.ac.uk/repository: |
-        "https://github.com/DiamondLightSource/spectroscopy-workflows"
+        https://github.com/DiamondLightSource/spectroscopy-workflows
 
 spec:
   entrypoint: launch-tiled
@@ -32,7 +32,7 @@ spec:
         annotations:
           workflows.diamond.ac.uk/authenticated: "true"
       script:
-        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:pr-80
+        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [bash]
 
         resources:
