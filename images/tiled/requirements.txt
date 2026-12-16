@@ -1,10 +1,10 @@
+tiled[client]
 papermill
-ipython
-ipykernel
 nbconvert
 jupyter
-tiled[client]
-numpy
+scikit-learn
 scipy
-h5py
-sklearn
+numpy==2.5.5
+h5py==3.16.0
+ipykernel==7.4.0
+ipython==9.19.1
