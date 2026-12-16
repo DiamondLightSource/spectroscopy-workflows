@@ -25,7 +25,7 @@ spec:
           requests:
             storage: 500Mi
         storageClassName: netapp
-  
+    
   templates:
     - name: launch-tiled
       metadata:
@@ -49,9 +49,9 @@ spec:
             
         source: |
           uv run -m ipykernel install --sys-prefix --name python3 --display-name "Python 3"
-          echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
-          uv run -m papermill /tmp/tiled-nb.ipynb -k python3
-          
+          echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
+          uv run -m papermill /tmp/notebook.ipynb -k python3
+          uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
       outputs:
         artifacts:
           - name: notebook
