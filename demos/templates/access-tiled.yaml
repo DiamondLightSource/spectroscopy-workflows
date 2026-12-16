@@ -50,7 +50,7 @@ spec:
         source: |
           uv run -m ipykernel install --sys-prefix --name python3 --display-name "Python 3"
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
-          uv run -m papermill /tmp/tiled-nb.ipynb
+          uv run -m papermill /tmp/tiled-nb.ipynb -k python3
           
       outputs:
         artifacts:
