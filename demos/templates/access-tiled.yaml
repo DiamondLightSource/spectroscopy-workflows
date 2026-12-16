@@ -32,7 +32,7 @@ spec:
         annotations:
           workflows.diamond.ac.uk/authenticated: "true"
       script:
-        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:main
+        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:pr-80
         command: [bash]
 
         resources:
@@ -50,7 +50,7 @@ spec:
         source: |
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
           python -m papermill /tmp/tiled-nb.ipynb \
-          
+
       outputs:
         artifacts:
           - name: notebook
