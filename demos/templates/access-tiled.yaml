@@ -48,10 +48,11 @@ spec:
             mountPath: /tmp
             
         source: |
-          uv run -m ipykernel install --sys-prefix --name python3 --display-name "Python 3"
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
-          uv run -m papermill /tmp/notebook.ipynb -k python3
-          uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
+
+          ipykernel install --sys-prefix --name python3 --display-name "Python 3"
+          papermill /tmp/notebook.ipynb -k python3
+          nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
       outputs:
         artifacts:
           - name: tiled-nb
