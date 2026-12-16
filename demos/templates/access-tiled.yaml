@@ -49,7 +49,8 @@ spec:
             
         source: |
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/tiled-nb.ipynb
-          uv run -m papermill /tmp/tiled-nb.ipynb \
+          uv run --with papermill ipython ipykernel nbconvert jupyter tiled[client] \
+          -m papermill /tmp/tiled-nb.ipynb
 
       outputs:
         artifacts:
