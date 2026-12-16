@@ -1,6 +1,19 @@
-FROM ghcr.io/bluesky/tiled:latest
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm
 
-WORKDIR .
+WORKDIR /app
 
-RUN pip install --no-cache-dir papermill
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+ENV UV_NO_DEV=1
+ENV UV_TOOL_BIN_DIR=/usr/local/bin
+ENV PYTHONUNBUFFERED=1
 
+RUN uv venv
+
+RUN uv pip install papermill tiled[client]
+
+COPY . /app
+
+ENV PATH=.venv/bin:$PATH
+
+ENTRYPOINT []
