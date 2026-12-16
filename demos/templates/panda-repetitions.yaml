@@ -48,10 +48,10 @@ spec:
         command: [bash]
         source: |
           echo '{{ .Files.Get "notebooks/panda-repetitions.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
-          uv run -m papermill /tmp/notebook.ipynb /tmp/notebook.ipynb \
+          python -m papermill /tmp/notebook.ipynb /tmp/notebook.ipynb \
           -p tiled_id "{{ `{{workflow.parameters.tiled_id}}` }}" \
           -p file_name "{{`{{workflow.parameters.scan_no}}`}}"
-          uv run -m nbconvert --to html --output notebook --output-dir /tmp /tmp/notebook.ipynb
+          python -m nbconvert --to html --output notebook --output-dir /tmp /tmp/notebook.ipynb
         env:
           - name: HOME
             value: /tmp

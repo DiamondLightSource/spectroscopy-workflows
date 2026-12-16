@@ -10,7 +10,7 @@ ENV PYTHONUNBUFFERED=1
 
 RUN uv venv
 
-RUN uv pip install papermill ipython ipykernel nbconvert tiled[client]
+RUN uv pip install papermill ipython ipykernel nbconvert jupyter tiled[client]
 
 COPY . /app
 
