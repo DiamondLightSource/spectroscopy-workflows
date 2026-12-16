@@ -14,6 +14,6 @@ RUN uv pip install papermill tiled[client]
 
 COPY . /app
 
-ENV PATH=.venv/bin:$PATH
+ENV PATH=/app/.venv/bin:$PATH
 
 ENTRYPOINT []
