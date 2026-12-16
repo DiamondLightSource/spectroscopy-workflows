@@ -12,6 +12,8 @@ metadata:
       Launch a tiled client instance using the authenticated-workflow feature.
     workflows.diamond.ac.uk/repository: |
         https://github.com/DiamondLightSource/spectroscopy-workflows
+    workflows.diamond.ac.uk/parameter-schema: |
+      {{- .Files.Get "schema/tiled-info.json" | nindent 6 }}
 
 spec:
   entrypoint: launch-tiled
@@ -28,14 +30,13 @@ spec:
 
   arguments:
     parameters:
-      - name: visit
+      - name: visitdir
         valueFrom:
           configMapKeyRef:
             name: sessionspaces
             key: data_directory
       - name: tiled_id
       - name: beamline
-      - name: visit_id
       - name: year
             
   templates:
@@ -51,11 +52,12 @@ spec:
           echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
 
           ipykernel install --sys-prefix --name python3 --display-name "Python 3"
+          
           papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3 \
           -p beamline "{{ `{{workflow.parameters.beamline}}` }}"  \
-          -p sesion "{{ `{{workflow.parameters.visit_id}}` }}" \
-          -p visit "{{ `{{workflow.parameters.visit}}` }}" \
+          -p visit "{{ `{{workflow.parameters.visitdir}}` }}" \
           -p tiled_id "{{ `{{workflow.parameters.tiled_id}}` }}"
+
           uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
         
         resources:
@@ -68,18 +70,18 @@ spec:
           - name: tmp
             mountPath: /tmp
           - name: session
-            mountPath: "{{ `{{workflow.parameters.visit}}` }}"
+            mountPath: "{{ `{{workflow.parameters.visitdir}}` }}"
           - name: data
             mountPath: /data
             
       volumes:
       - name: session
         hostPath:
-          path: "{{`{{ workflow.parameters.visit }}`}}"
+          path: "{{`{{ workflow.parameters.visitdir }}`}}"
           type: Directory
       - name: data
         hostPath:
-          path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visit_id}}`}}"
+          path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visitdir}`}}"
           type: Directory
 
       outputs:
