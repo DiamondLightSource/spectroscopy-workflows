@@ -52,7 +52,7 @@ spec:
 
           ipykernel install --sys-prefix --name python3 --display-name "Python 3"
           papermill /tmp/notebook.ipynb -k python3
-          nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
+          uv run --no-sync -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
       outputs:
         artifacts:
           - name: tiled-nb
