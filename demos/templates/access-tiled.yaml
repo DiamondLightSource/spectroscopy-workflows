@@ -58,7 +58,7 @@ spec:
           - name: tmp
             mountPath: /tmp
         source: |
-          message = "{{`{{workflow.parameters.message}}`}}"
+          message = '{{`{{workflow.parameters.message}}`}}'
           import json
 
           data = json.loads(message.replace(" ", ""))
