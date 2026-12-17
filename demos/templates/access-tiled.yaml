@@ -93,13 +93,10 @@ spec:
     
           beamline = "{{`{{workflow.parameters.beamline}}`}}"
 
-          sessiondir = visitdir.split("/")[0]
-          visit_short = sessiondir.split("-")[:-1]
+          sessiondir = visitdir.split("/")[-1]
+          visit_short = sessiondir.split("-")[0]
 
           tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
-
-          print(f"Using parameters: visitdir={visitdir}, sessiondir={sessiondir}, \
-          visit_shirt:{visit_short}")
 
           # tiled client
           class WorkflowsAuth(httpx.Auth):
