@@ -94,7 +94,7 @@ spec:
           beamline = "{{`{{workflow.parameters.beamline}}`}}"
 
           sessiondir = visitdir.split("/")[0]
-          visit_short = sessiondir.split("-")[:-1][0]
+          visit_short = sessiondir.split("-")[:-1]
 
           tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
 
@@ -270,8 +270,5 @@ spec:
     - name: start
       dag:
         tasks:
-          - name: print-files
-            template: list-data
           - name: get-tiled-client
             template: get-tiled-client
-            depends: print-files
