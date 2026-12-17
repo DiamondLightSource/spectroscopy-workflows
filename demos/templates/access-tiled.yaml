@@ -79,8 +79,6 @@ spec:
         volumeMounts:
           - name: tmp
             mountPath: /tmp
-          - name: session
-            mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
         source: |
 
           import os
