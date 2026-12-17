@@ -43,11 +43,6 @@ spec:
     - name: test-mount
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
-        command: [python]
-        source: |
-          import os
-          print(os.listdir("/data"))
-
         volumeMounts:
           - name: data
             mountPath: /data
@@ -56,6 +51,17 @@ spec:
             memory: 256Mi
           limits:
             memory: 500Mi
+
+        command: [python]
+        source: |
+          import os
+          print(os.listdir("/data"))
+        
+      volumes:
+        - name: data
+          hostPath:
+            path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visitdir}}`}}"
+            type: Directory
 
     - name: run-notebook
       script:
@@ -87,16 +93,6 @@ spec:
           limits:
             memory: 2Gi
 
-      volumes:
-      - name: session
-        hostPath:
-          path: "{{`{{ workflow.parameters.visitdir }}`}}"
-          type: Directory
-      - name: data
-        hostPath:
-          path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visitdir}}`}}"
-          type: Directory
-
       outputs:
         artifacts:
           - name: notebook
@@ -121,6 +117,3 @@ spec:
         tasks:
           - name: test
             template: test-mount
-          - name: run-analysis
-            template: run-notebook
-            depends: test
