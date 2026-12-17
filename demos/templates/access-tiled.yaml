@@ -46,6 +46,10 @@ spec:
             path: "tmp/message.json"
             archive:
               none: {}
+          - name: notebook-message
+            path: "tmp/notebook-message.ipynb"
+            archive:
+              none: {}
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [bash]
@@ -63,7 +67,7 @@ spec:
           ipykernel install --sys-prefix --name python3 --display-name "Python 3"
           papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3 \
           -p message '{{`{{workflow.parameters.message}}`}}'
-          uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
+          uv run -m nbconvert --to html --output notebook-message --output-dir /tmp /tmp/notebook-message.ipynb
 
     - name: get-tiled-client
       metadata:
