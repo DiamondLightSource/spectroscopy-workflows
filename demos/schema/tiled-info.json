@@ -1,8 +1,0 @@
-{
-    "type": "object",
-    "properties": {
-        "tiled_id": {"type":"string", "default":"a-tiled-id"},
-        "beamline": {"type":"string", "default":"p51"},
-        "year": {"type":"string", "default":"2026"}
-    }
-}

@@ -13,8 +13,6 @@ metadata:
       https://github.com/DiamondLightSource/spectroscopy-workflows
     workflows.diamond.ac.uk/parameter-schema: |
       {{- .Files.Get "schema/tiled-info.json" | nindent 6 }}
-    workflows.diamond.ac.uk/ui-schema: |
-      {{- .Files.Get "schema/tiled-info_ui.json" | nindent 6 }}
 
 spec:
   entrypoint: get-tiled-client
@@ -25,9 +23,7 @@ spec:
           configMapKeyRef:
             name: sessionspaces
             key: data_directory
-      - name: tiled_id
-      - name: year
-      - name: beamline
+      - name: message
   volumes:
     - name: session
       hostPath:
@@ -56,6 +52,43 @@ spec:
           import os
           print(os.listdir(sessiondir))
 
+    - name: parse-message
+      outputs:
+        artifacts:
+          - name: meta
+            path: "tmp/meta.json"
+            archive:
+              none: {}
+      script:
+        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
+        command: ["python"]
+        resources:
+          requests:
+            memory: 500Mi
+          limits:
+            memory: 1Gi
+        volumeMounts:
+          - name: tmp
+            mountPath: /tmp
+        source: |
+          message = "{{`{{workflow.parameters.message}}`}}"
+          import json
+
+          data = json.loads(message.replace(" ", ""))
+
+          # get data info (proposal, visit, beamline)
+          tiled_tags = data["tiled_access_tags"][0]
+          
+          meta = tiled_tags
+
+          # get plan args:
+          meta["plan_name"] = data["plan_name"]
+          meta["scan_file"] = data["scan_file"]
+          meta["uid"] = data[uid]
+
+          with open("/tmp/meta.json", "w") as f:
+            json.dump(meta, f, indent=2)
+
     - name: get-tiled-client
       metadata:
         annotations:
@@ -63,7 +96,7 @@ spec:
       outputs:
         artifacts:
           - name: data
-            path: "/tmp/meta.json"
+            path: "/tmp/data.json"
             archive:
               none: {}
       script:
@@ -90,13 +123,11 @@ spec:
           from tiled.client.utils import get_asset_filepaths
 
           visitdir = "{{`{{workflow.parameters.visitdir}}`}}"
-    
-          beamline = "{{`{{workflow.parameters.beamline}}`}}"
-
-          sessiondir = visitdir.split("/")[-1]
-          visit_short = sessiondir.split("-")[0]
-
-          tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
+          meta = json.loads("/tmp/meta.json")
+          beamline = meta["beamline"]
+          proposal = meta["proposal"]
+          sessiondir = f"{proposal}-{meta['visit']}"
+          tiled_id = meta["uid"] 
 
           # tiled client
           class WorkflowsAuth(httpx.Auth):
@@ -115,7 +146,7 @@ spec:
           print("Connected to Tiled catalog!")
 
           # scan-specific data:
-          scandata = client[f"{beamline}/{visit_short}/{sessiondir}"]
+          scandata = client[f"{beamline}/{proposal}/{sessiondir}"]
 
           try:
               scan = scandata[tiled_id]
@@ -142,16 +173,18 @@ spec:
               raise NotImplementedError(f"Analysis for plan of name {name} \
                                         not yet made.")
 
-          meta = {"positions": positions.tolist(),
+          scan_meta = {"positions": positions.tolist(),
                   "nreps": nreps,
                   "ntraj": ntraj,
                   "nsweeps": nsweeps,
                   "nstep": nstep
                   }
 
-          with open("/tmp/meta.json", "w") as f:
-            json.dump(meta, f, indent=2)
+          with open("/tmp/data.json", "w") as f:
+            json.dump(scan_meta, f, indent=2)
 
+      # to do: mount session dir, see if can read the p51- panda h5 files and add them
+      # to json output.
 
     - name: get-data
       metadata:

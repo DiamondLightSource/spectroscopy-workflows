@@ -1,0 +1,62 @@
+{
+    "type": "object",
+    "properties": {
+        "message": {"type": "object",
+                "default":  {
+  "message": {
+    "blueapi_task_id": "a-task-id",
+    "data_session_directory": "/dls/p51/data/2026/cm44254-1",
+    "detector_file_template": "{instrument}-{scan_id}-{device_name}",
+    "detectors": [
+      "turbo_slit_x"
+    ],
+    "exit_status": "success",
+    "hints": {
+      "dimensions": [
+        [
+          [
+            "time"
+          ],
+          "primary"
+        ]
+      ]
+    },
+    "instrument": "p51",
+    "instrument_session": "cm44254-1",
+    "num_events": {
+      "primary": 1
+    },
+    "num_intervals": 0,
+    "num_points": 1,
+    "plan_args": {
+      "delay": 0,
+      "detectors": [
+        "Motor(name=\"turbo_slit_x\")"
+      ],
+      "num": 1
+    },
+    "plan_name": "count",
+    "plan_type": "generator",
+    "reason": "",
+    "run_start": "",
+    "scan_file": "3584",
+    "scan_id": 3584,
+    "shape": [
+      1
+    ],
+    "tiled_access_tags": [
+      "{\"proposal\": \"cm44254\", \"visit\": 1, \"beamline\": \"p51\"}"
+    ],
+    "time": 1000000.0,
+    "uid": "7b4956e7-5997-488f-9a4b-f9ae87c73737",
+    "user": "a user",
+    "versions": {
+      "bluesky": "1.15.1",
+      "event_model": "1.24.0",
+      "ophyd": "1.11.2",
+      "ophyd_async": "0.21.4.dev22+g0c6e1e31f"
+    }
+  }
+}}
+    }
+}
