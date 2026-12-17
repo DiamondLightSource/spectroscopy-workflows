@@ -47,10 +47,13 @@ spec:
   - name: start
     dag:
       tasks:
-        - name: test-mount-files
-          template: test-mount
+        - name: read-data
+          template: get-data
           
-  - name: test-mount
+  - name: get-data
+    metadata:
+      annotations:
+        workflows.diamond.ac.uk/authenticated: "true"
     script:
       image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
       volumeMounts:
