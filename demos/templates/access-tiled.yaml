@@ -50,7 +50,7 @@ spec:
       image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
       volumeMounts:
         - name: session
-          mountPath: "{{workflow.parameters.visitdir}}"
+          mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
       command: [python]
       source: |
         sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
