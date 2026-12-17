@@ -11,6 +11,8 @@ metadata:
       Launch a tiled client instance using the authenticated-workflow feature.
     workflows.diamond.ac.uk/repository: |
       https://github.com/DiamondLightSource/spectroscopy-workflows
+    workflows.diamond.ac.uk/parameter-schema: |
+      {{- .Files.Get "schema/tiled-info.json" | nindent 6 }}
 
 spec:
   entrypoint: get-tiled-client
