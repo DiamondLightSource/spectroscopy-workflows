@@ -50,10 +50,10 @@ spec:
     script:
       image: ghcr.io/jacobfilik/python-env-sandbox-xas-toolbox:latest
       volumeMounts:
-        - name: data
-          mountPath: /data
         - name: tmp
           mountPath: /tmp
+        - name: session
+          mountPath: /session
       resources:
         requests:
           memory: 256Mi
@@ -63,9 +63,9 @@ spec:
       command: [python]
       source: |
         import os
-        print(os.listdir("/data"))
+        print(os.listdir("/session"))
     volumes:
-      - name: data
+      - name: session
         hostPath:
-          path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visitdir}}`}}"
+          path: "{{`{{ workflow.parameters.visitdir }}`}}"
           type: Directory
