@@ -61,7 +61,7 @@ spec:
           message = '{{`{{workflow.parameters.message}}`}}'
           import json
 
-          data = json.loads(message.replace(" ", ""))
+          data = json.loads(str(message.replace(" ", "")))
 
           # get data info (proposal, visit, beamline)
           tiled_tags = data["tiled_access_tags"][0]
