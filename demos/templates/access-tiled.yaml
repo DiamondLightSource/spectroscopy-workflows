@@ -142,7 +142,7 @@ spec:
               raise NotImplementedError(f"Analysis for plan of name {name} \
                                         not yet made.")
 
-          meta = {"positions": positions,
+          meta = {"positions": positions.tolist(),
                   "nreps": nreps,
                   "ntraj": ntraj,
                   "nsweeps": nsweeps,
