@@ -53,8 +53,9 @@ spec:
           mountPath: /session
       command: [python]
       source: |
+        sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
         import os
-        os.listdir("/session")
+        os.listdir(sessiondir)
 
   - name: get-data
     metadata:
@@ -143,7 +144,7 @@ spec:
         # have a sleep step and recheck shapes here later to see if
         # data is still being collected (i.e. shapes will change).
 
-        path = f"sessiondir/{xpath.split("/")[-1]}"
+        path = f"{sessiondir}/{xpath.split("/")[-1]}"
         with h5py.File(path, "r") as f:
           xdata = f[xname][...]
           ydata = f[yname][...]
@@ -172,5 +173,5 @@ spec:
         - name: print-files
           template: list-data
         - name: read-files
-          template: list-data
+          template: get-data
           depends: print-files
