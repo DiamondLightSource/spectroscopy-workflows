@@ -60,7 +60,7 @@ spec:
 
   - name: test-tiled-client
     script:
-      image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
+      image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
       volumeMounts:
         - name: session
           mountPath: "{{`workflow.parameters.visitdir}}`}}"
@@ -90,7 +90,7 @@ spec:
       annotations:
         workflows.diamond.ac.uk/authenticated: "true"
     script:
-      image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
+      image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
       volumeMounts:
         - name: tmp
           mountPath: /tmp
