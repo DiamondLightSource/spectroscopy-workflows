@@ -89,53 +89,53 @@ spec:
         client = from_uri(os.environ["TILED_URL"], auth=WorkflowsAuth())
         print(f"Connected to Tiled catalog: {client}")
 
-        try:
-            scan = scandata[tiled_id]
-        except:
-            new_id = scandata.keys().first()
-            print(f"{tiled_id} not found in visit container.\n\
-                  Using most recent data instead ({new_id}).")
-            scan = scandata.values().first()
+        # try:
+        #     scan = scandata[tiled_id]
+        # except:
+        #     new_id = scandata.keys().first()
+        #     print(f"{tiled_id} not found in visit container.\n\
+        #           Using most recent data instead ({new_id}).")
+        #     scan = scandata.values().first()
 
-        primary = scan["primary"]
-        metadata = scan.metadata
+        # primary = scan["primary"]
+        # metadata = scan.metadata
 
-        plan_args = metadata["start"]["plan_args"]
-        name = plan_args["scan_name"]
+        # plan_args = metadata["start"]["plan_args"]
+        # name = plan_args["scan_name"]
 
-        if "seq_table_uniform_scan" in name:
-          positions = np.array(plan_args["capture_positions"], dtype=float)
-          nreps = int(plan_args["num_seqtable_repeats"])
-          ntraj = int(plan_args["num_trajectory_points"])
-          nsweeps = int(plan_args["number_of_sweeps"])
-          nstep = float(plan_args["stepsize"])
+        # if "seq_table_uniform_scan" in name:
+        #   positions = np.array(plan_args["capture_positions"], dtype=float)
+        #   nreps = int(plan_args["num_seqtable_repeats"])
+        #   ntraj = int(plan_args["num_trajectory_points"])
+        #   nsweeps = int(plan_args["number_of_sweeps"])
+        #   nstep = float(plan_args["stepsize"])
           
-        else:
-            raise NotImplementedError(f"Analysis for plan of name {name} \
-                                      not yet made.")
+        # else:
+        #     raise NotImplementedError(f"Analysis for plan of name {name} \
+        #                               not yet made.")
 
-        # save files we need to /tmp:
+        # # save files we need to /tmp:
 
-        meta = {"positions": positions,
-                "nreps": nreps,
-                "ntraj": ntraj,
-                "nsweeps": nsweeps,
-                "nstep": nstep
-                }
+        # meta = {"positions": positions,
+        #         "nreps": nreps,
+        #         "ntraj": ntraj,
+        #         "nsweeps": nsweeps,
+        #         "nstep": nstep
+        #         }
 
-        xname = "inenc-1-val_dataset"
-        yname = "fmc_in-val1_dataset"
+        # xname = "inenc-1-val_dataset"
+        # yname = "fmc_in-val1_dataset"
 
-        scan_values = primary.keys()[:]
-        if (xname not in scan_values) or (yname not in scan_values):
-          raise AttributeError("X/Y data not found.")
-        x = primary[xname]
-        xpath = get_asset_filepaths(x)
-        y = primary[yname]
-        ypath = get_asset_filepaths(y)
+        # scan_values = primary.keys()[:]
+        # if (xname not in scan_values) or (yname not in scan_values):
+        #   raise AttributeError("X/Y data not found.")
+        # x = primary[xname]
+        # xpath = get_asset_filepaths(x)
+        # y = primary[yname]
+        # ypath = get_asset_filepaths(y)
 
-        print(f"Found {xname} with shape {x.shape} and filepath {xpath}")
-        print(f"Found {yname} with shape {y.shape} and filepath {ypath}")
+        # print(f"Found {xname} with shape {x.shape} and filepath {xpath}")
+        # print(f"Found {yname} with shape {y.shape} and filepath {ypath}")
 
         # have a sleep step and recheck shapes here later to see if
         # data is still being collected (i.e. shapes will change).
@@ -148,6 +148,7 @@ spec:
         # meta["xdata"] = xdata
         # meta["ydata"] = ydata
 
+        meta = {"path": path}
         with open("/tmp/tiled_data.json", "w") as fb:
           json.dump(meta, fb, indent=2)
 
