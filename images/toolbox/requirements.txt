@@ -1,4 +1,5 @@
 ipykernel
 papermill
 nbconvert
+tiled[client]
 git+https://github.com/DiamondLightSource/xas_toolbox.git@main
