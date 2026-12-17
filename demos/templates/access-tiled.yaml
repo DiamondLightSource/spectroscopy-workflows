@@ -28,6 +28,10 @@ spec:
       - name: tiled_id
       - name: year
       - name: beamline
+  volumes:
+    - name: session
+      hostPath:
+        path: "{{`{{workflow.parameters.visitdir}}`}}"
 
   volumeClaimTemplates:
   - metadata:
@@ -53,19 +57,16 @@ spec:
         - name: tmp
           mountPath: /tmp
         - name: session
-          mountPath: /session
-      resources:
-        requests:
-          memory: 256Mi
-        limits:
-          memory: 500Mi
+          mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
 
       command: [python]
       source: |
+        datadir = "{{`{{workflow.parameters.visitdir}}`}}"
         import os
-        print(os.listdir("/session"))
-    volumes:
-      - name: session
-        hostPath:
-          path: "{{`{{ workflow.parameters.visitdir }}`}}"
-          type: Directory
+        print(os.listdir(datadir))
+      resources:
+        requests:
+          memory: 1Gi
+        limits:
+          memory: 2Gi
+
