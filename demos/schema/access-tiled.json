@@ -3,8 +3,8 @@
     "properties": {
         "message": {"type": "object",
         "default":  {
-    "blueapi_task_id": "a-task-id",
-    "data_session_directory": "/dls/p51/data/2026/cm44254-1",
+    "blueapi_task_id": "30f70625-27f2-4e23-ad0e-643f31adc317",
+    "data_session_directory": "/dls/p51/data/2026/cm44254-5",
     "detector_file_template": "{instrument}-{scan_id}-{device_name}",
     "detectors": [
       "turbo_slit_x"
@@ -21,33 +21,33 @@
       ]
     },
     "instrument": "p51",
-    "instrument_session": "cm44254-1",
+    "instrument_session": "cm44254-5",
     "num_events": {
-      "primary": 1
+      "primary": 10
     },
-    "num_intervals": 0,
-    "num_points": 1,
+    "num_intervals": 9,
+    "num_points": 10,
     "plan_args": {
       "delay": 0,
       "detectors": [
         "Motor(name=\"turbo_slit_x\")"
       ],
-      "num": 1
+      "num": 10
     },
     "plan_name": "count",
     "plan_type": "generator",
     "reason": "",
-    "run_start": "",
-    "scan_file": "3584",
-    "scan_id": 3584,
+    "run_start": "run start number",
+    "scan_file": "3586",
+    "scan_id": 3586,
     "shape": [
-      1
+      10
     ],
     "tiled_access_tags": [
-      "{\"proposal\": \"cm44254\", \"visit\": 1, \"beamline\": \"p51\"}"
+      "{\"proposal\": \"cm44254\", \"visit\": 5, \"beamline\": \"p51\"}"
     ],
-    "time": 1000000.0,
-    "uid": "7b4956e7-5997-488f-9a4b-f9ae87c73737",
+    "time": 1000,
+    "uid": "469a5e7d-f5f6-462b-897f-9a1d920e8e18",
     "user": "a user",
     "versions": {
       "bluesky": "1.15.1",
@@ -55,7 +55,7 @@
       "ophyd": "1.11.2",
       "ophyd_async": "0.21.4.dev22+g0c6e1e31f"
     }
-      }
+  }
     }
   }
 }
