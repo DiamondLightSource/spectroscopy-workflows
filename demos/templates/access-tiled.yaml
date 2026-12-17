@@ -57,6 +57,36 @@ spec:
         import os
         print(os.listdir(sessiondir))
 
+  - name: test-tiled-client
+    metadata:
+      annotations:
+        workflows.diamond.ac.uk/authenticated: "true"
+    script:
+      image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
+      volumeMounts:
+        - name: session
+          mountPath: "{{`workflow.parameters.visitdir}}`}}"
+      command: [python]
+      source: |
+
+        import os
+        from tiled.client import from_uri
+        import httpx2 as httpx
+        import json
+        import numpy as np
+        from tiled.client.utils import get_asset_filepaths
+
+        class WorkflowsAuth(httpx.Auth):
+            """No-op auth: the platform attaches the authenticated user's
+            credentials to requests sent through TILED_URL, so don't attempt
+            a separate login flow."""
+
+            def auth_flow(self, request): yield request
+
+        client = from_uri(os.environ["TILED_URL"], auth=WorkflowsAuth())
+        print(f"Connected to Tiled catalog: {client}")
+
+
   - name: get-data
     metadata:
       annotations:
@@ -172,6 +202,6 @@ spec:
       tasks:
         - name: print-files
           template: list-data
-        - name: read-files
-          template: get-data
+        - name: get-tiled-client
+          template: test-tiled-client
           depends: print-files
