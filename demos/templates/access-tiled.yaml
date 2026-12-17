@@ -56,7 +56,7 @@ spec:
           import os
           print(os.listdir(sessiondir))
 
-    - name: test-tiled-client
+    - name: get-tiled-client
       metadata:
         annotations:
           workflows.diamond.ac.uk/authenticated: "true"
@@ -79,7 +79,10 @@ spec:
         volumeMounts:
           - name: tmp
             mountPath: /tmp
+          - name: session
+            mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
         source: |
+
           import os
           from itertools import islice
           import httpx2 as httpx
@@ -88,12 +91,13 @@ spec:
           import numpy as np
           from tiled.client.utils import get_asset_filepaths
 
-          sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
+          visitdir = "{{`{{workflow.parameters.visitdir}}`}}"
+    
           beamline = "{{`{{workflow.parameters.beamline}}`}}"
 
-          sessiondir = sessiondir.split("/")[0]
+          sessiondir = visitdir.split("/")[0]
           visit_short = sessiondir.split("-")[:-1][0]
-          vist_short = sessiondir.split("-")[:-1][0] # change name!
+
           tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
 
           # tiled client
@@ -145,10 +149,34 @@ spec:
                   "nsweeps": nsweeps,
                   "nstep": nstep
                   }
+
+          xname = "inenc-1-val_dataset"
+          yname = "fmc_in-val1_dataset"
+
+          scan_values = primary.keys()[:]
+          if (xname not in scan_values) or (yname not in scan_values):
+            raise AttributeError("X/Y data not found.")
+          x = primary[xname]
+          xpath = get_asset_filepaths(x)
+          y = primary[yname]
+          ypath = get_asset_filepaths(y)
+
+          print(f"Found {xname} with shape {x.shape} and filepath {xpath}")
+          print(f"Found {yname} with shape {y.shape} and filepath {ypath}")
+
+          # have a sleep step and recheck shapes here later to see if
+          # data is still being collected (i.e. shapes will change).
+
+          path = f"{sessiondir}/{xpath.split("/")[-1]}"
+          with h5py.File(path, "r") as f:
+            xdata = f[xname][...]
+            ydata = f[yname][...]
+          
+          meta["xdata"] = xdata
+          meta["ydata"] = ydata
           
           with open("/tmp/meta.json", "w") as f:
             json.dump(meta, f, indent=2)
-          
 
     - name: get-data
       metadata:
@@ -266,5 +294,5 @@ spec:
           - name: print-files
             template: list-data
           - name: get-tiled-client
-            template: test-tiled-client
+            template: get-tiled-client
             depends: print-files
