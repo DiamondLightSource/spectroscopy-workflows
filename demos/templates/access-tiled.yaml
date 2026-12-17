@@ -45,6 +45,9 @@ spec:
     
   templates:
   - name: start
+    metadata:
+      annotations:
+        workflows.diamond.ac.uk/authenticated: "true"
     dag:
       tasks:
         - name: read-data
@@ -85,7 +88,6 @@ spec:
 
         client = from_uri(os.environ["TILED_URL"], auth=WorkflowsAuth())
         print(f"Connected to Tiled catalog: {client}")
-
 
         try:
             scan = scandata[tiled_id]
