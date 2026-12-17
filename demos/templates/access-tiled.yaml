@@ -15,7 +15,7 @@ metadata:
       {{- .Files.Get "/schema/access-tiled.yaml" | nindent 6}}
 
 spec:
-  entrypoint: get-tiled-client
+  entrypoint: start
   arguments:
     parameters:
       - name: visitdir
@@ -40,17 +40,6 @@ spec:
       storageClassName: netapp
     
   templates:
-    - name: list-data
-      script:
-        image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
-        volumeMounts:
-          - name: session
-            mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
-        command: [python]
-        source: |
-          sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
-          import os
-          print(os.listdir(sessiondir))
 
     - name: parse-message
       outputs:
@@ -186,4 +175,11 @@ spec:
       # to do: mount session dir, see if can read the p51- panda h5 files and add them
       # to json output.
 
-  
+    - name: start
+      dag:
+        tasks:
+          - name: read-stop-message
+            template: parse-message
+          - name: read-tiled-info
+            template: get-tiled-client
+            depends: read-stop-message
