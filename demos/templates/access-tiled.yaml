@@ -98,9 +98,6 @@ spec:
 
           tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
 
-          print(f"Using parameters: visitdir={visitdir}, sessiondir={sessiondir}, \
-          visit_shirt:{visit_short}")
-
           # tiled client
           class WorkflowsAuth(httpx.Auth):
               """No-op auth: the platform attaches the authenticated user's
