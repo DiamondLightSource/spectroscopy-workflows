@@ -17,7 +17,7 @@ metadata:
       {{- .Files.Get "schema/tiled-info_ui.json" | nindent 6 }}
 
 spec:
-  entrypoint: start
+  entrypoint: read-data
   arguments:
     parameters:
       - name: visitdir
@@ -44,21 +44,13 @@ spec:
       storageClassName: netapp
     
   templates:
-  - name: start
-    metadata:
-      annotations:
-        workflows.diamond.ac.uk/authenticated: "true"
-    dag:
-      tasks:
-        - name: read-data
-          template: get-data
-          
+
   - name: get-data
     metadata:
       annotations:
         workflows.diamond.ac.uk/authenticated: "true"
     script:
-      image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
+      image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
       volumeMounts:
         - name: tmp
           mountPath: /tmp
@@ -79,15 +71,16 @@ spec:
         import numpy as np
         from tiled.client.utils import get_asset_filepaths
 
-        class WorkflowsAuth(httpx.Auth):
-            """No-op auth: the platform attaches the authenticated user's
-            credentials to requests sent through TILED_URL, so don't attempt
-            a separate login flow."""
+        print(os.listdir("/sessions"))
+        # class WorkflowsAuth(httpx.Auth):
+        #     """No-op auth: the platform attaches the authenticated user's
+        #     credentials to requests sent through TILED_URL, so don't attempt
+        #     a separate login flow."""
 
-            def auth_flow(self, request): yield request
+        #     def auth_flow(self, request): yield request
 
-        client = from_uri(os.environ["TILED_URL"], auth=WorkflowsAuth())
-        print(f"Connected to Tiled catalog: {client}")
+        # client = from_uri(os.environ["TILED_URL"], auth=WorkflowsAuth())
+        # print(f"Connected to Tiled catalog: {client}")
 
         # try:
         #     scan = scandata[tiled_id]
