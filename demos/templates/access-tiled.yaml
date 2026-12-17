@@ -40,6 +40,23 @@ spec:
       storageClassName: netapp
     
   templates:
+    - name: test-mount
+      script:
+        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
+        command: [python]
+        source: |
+          import os
+          print(os.listdir("/data"))
+
+        volumeMounts:
+          - name: data
+            mountPath: /data
+        resources:
+          requests:
+            memory: 256Mi
+          limits:
+            memory: 500Mi
+
     - name: run-notebook
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
@@ -102,5 +119,8 @@ spec:
     - name: start
       dag:
         tasks:
+          - name: test
+            template: test-mount
           - name: run-analysis
             template: run-notebook
+            depends: test
