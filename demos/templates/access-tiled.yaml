@@ -52,7 +52,7 @@ spec:
           
   - name: test-mount
     script:
-      image: ghcr.io/jacobfilik/python-env-sandbox-xas-toolbox:latest
+      image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
       volumeMounts:
         - name: tmp
           mountPath: /tmp
@@ -61,12 +61,99 @@ spec:
 
       command: [python]
       source: |
-        datadir = "{{`{{workflow.parameters.visitdir}}`}}"
+        sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
+        beamline = "{{`{{workflow.parameters.beamline}}`}}"
+        session = sessiondir.split("-")[:-1][0]
+        tiled_id = "{{`workflow.parameters.tiled_id`}}"
+
         import os
-        print(os.listdir(datadir))
+        from tiled.client import from_uri
+        import httpx2 as httpx
+        import json
+        import numpy as np
+        from tiled.client.utils import get_asset_filepaths
+
+        class WorkflowsAuth(httpx.Auth):
+            """No-op auth: the platform attaches the authenticated user's
+            credentials to requests sent through TILED_URL, so don't attempt
+            a separate login flow."""
+
+            def auth_flow(self, request): yield request
+
+        client = from_uri(os.environ["TILED_URL"], auth=WorkflowsAuth())
+        print(f"Connected to Tiled catalog: {client}")
+
+
+        try:
+            scan = scandata[tiled_id]
+        except:
+            new_id = scandata.keys().first()
+            print(f"{tiled_id} not found in visit container.\n\
+                  Using most recent data instead ({new_id}).")
+            scan = scandata.values().first()
+
+        primary = scan["primary"]
+        metadata = scan.metadata
+
+        plan_args = metadata["start"]["plan_args"]
+        name = plan_args["scan_name"]
+
+        if "seq_table_uniform_scan" in name:
+          positions = np.array(plan_args["capture_positions"], dtype=float)
+          nreps = int(plan_args["num_seqtable_repeats"])
+          ntraj = int(plan_args["num_trajectory_points"])
+          nsweeps = int(plan_args["number_of_sweeps"])
+          nstep = float(plan_args["stepsize"])
+          
+        else:
+            raise NotImplementedError(f"Analysis for plan of name {name} \
+                                      not yet made.")
+
+        # save files we need to /tmp:
+
+        meta = {"positions": positions,
+                "nreps": nreps,
+                "ntraj": ntraj,
+                "nsweeps": nsweeps,
+                "nstep": nstep
+                }
+
+        xname = "inenc-1-val_dataset"
+        yname = "fmc_in-val1_dataset"
+
+        scan_values = primary.keys()[:]
+        if (xname not in scan_values) or (yname not in scan_values):
+          raise AttributeError("X/Y data not found.")
+        x = primary[xname]
+        xpath = get_asset_filepaths(x)
+        y = primary[yname]
+        ypath = get_asset_filepaths(y)
+
+        print(f"Found {xname} with shape {x.shape} and filepath {xpath}")
+        print(f"Found {yname} with shape {y.shape} and filepath {ypath}")
+
+        # have a sleep step and recheck shapes here later to see if
+        # data is still being collected (i.e. shapes will change).
+
+        path = f"sessiondir/{xpath.split("/")[-1]}"
+        # with h5py.File(path, "r") as f:
+          # xdata = f[xname][...]
+          # ydata = f[yname][...]
+        
+        # meta["xdata"] = xdata
+        # meta["ydata"] = ydata
+
+        with open("/tmp/tiled_data.json", "w") as fb:
+          json.dump(meta, fb, indent=2)
+
       resources:
         requests:
           memory: 1Gi
         limits:
           memory: 2Gi
-
+    outputs:
+      artifacts:
+        - name: data
+          path: "/tmp/meta.json"
+          archive:
+            none: {}
