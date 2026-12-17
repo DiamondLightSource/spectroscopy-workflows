@@ -43,12 +43,12 @@ spec:
       outputs:
         artifacts:
           - name: meta
-            path: "tmp/meta.json"
+            path: "tmp/message.json"
             archive:
               none: {}
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
-        command: ["python"]
+        command: [bash]
         resources:
           requests:
             memory: 500Mi
@@ -58,23 +58,12 @@ spec:
           - name: tmp
             mountPath: /tmp
         source: |
-          message = '{{`{{workflow.parameters.message}}`}}'
-          import json
 
-          data = json.loads(str(message.replace(" ", "")))
-
-          # get data info (proposal, visit, beamline)
-          tiled_tags = data["tiled_access_tags"][0]
-          
-          meta = tiled_tags
-
-          # get plan args:
-          meta["plan_name"] = data["plan_name"]
-          meta["scan_file"] = data["scan_file"]
-          meta["uid"] = data[uid]
-
-          with open("/tmp/meta.json", "w") as f:
-            json.dump(meta, f, indent=2)
+          echo '{{ .Files.Get "notebooks/message-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
+          ipykernel install --sys-prefix --name python3 --display-name "Python 3"
+          papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3 \
+          -p message '{{`{{workflow.parameters.message}}`}}'
+          uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
 
     - name: get-tiled-client
       metadata:
@@ -110,7 +99,7 @@ spec:
           from tiled.client.utils import get_asset_filepaths
 
           visitdir = "{{`{{workflow.parameters.visitdir}}`}}"
-          meta = json.loads("/tmp/meta.json")
+          meta = json.loads("/tmp/message.json")
           beamline = meta["beamline"]
           proposal = meta["proposal"]
           sessiondir = f"{proposal}-{meta['visit']}"
