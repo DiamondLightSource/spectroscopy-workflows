@@ -90,7 +90,10 @@ spec:
 
           sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
           beamline = "{{`{{workflow.parameters.beamline}}`}}"
-          session = sessiondir.split("-")[:-1][0]
+
+          sessiondir = sessiondir.split("/")[0]
+          visit_short = sessiondir.split("-")[:-1][0]
+          vist_short = sessiondir.split("-")[:-1][0] # change name!
           tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
 
           # tiled client
@@ -110,7 +113,7 @@ spec:
           print("Connected to Tiled catalog!")
 
           # scan-specific data:
-          scandata = client[f"{beamline}/{session}/{sessiondir}"]
+          scandata = client[f"{beamline}/{visit_short}/{sessiondir}"]
 
           try:
               scan = scandata[tiled_id]
