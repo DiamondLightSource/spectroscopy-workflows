@@ -17,7 +17,7 @@ metadata:
       {{- .Files.Get "schema/tiled-info_ui.json" | nindent 6 }}
 
 spec:
-  entrypoint: start
+  entrypoint: get-tiled-client
   arguments:
     parameters:
       - name: visitdir
@@ -149,8 +149,8 @@ spec:
                   "nstep": nstep
                   }
 
-          print(meta)
-          
+          with open("/tmp/meta.json", "w") as f:
+            json.dump(meta, f, indent=2)
 
 
     - name: get-data
@@ -263,8 +263,3 @@ spec:
             archive:
               none: {}
 
-    - name: start
-      dag:
-        tasks:
-          - name: get-tiled-client
-            template: get-tiled-client
