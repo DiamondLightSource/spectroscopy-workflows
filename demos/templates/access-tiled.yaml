@@ -60,6 +60,12 @@ spec:
       metadata:
         annotations:
           workflows.diamond.ac.uk/authenticated: "true"
+      outputs:
+        artifacts:
+          - name: data
+            path: "/tmp/meta.json"
+            archive:
+              none: {}
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: ["python"]
@@ -70,6 +76,9 @@ spec:
           limits:
             cpu: "1"
             memory: 2Gi
+        volumeMounts:
+          - name: tmp
+            mountPath: /tmp
         source: |
           import os
           from itertools import islice
@@ -101,6 +110,7 @@ spec:
           print("Connected to Tiled catalog!")
 
           # scan-specific data:
+          scandata = client[f"{beamline}/{session}/{sessiondir}"]
 
           try:
               scan = scandata[tiled_id]
@@ -132,7 +142,10 @@ spec:
                   "nsweeps": nsweeps,
                   "nstep": nstep
                   }
-          print(meta)
+          
+          with open("/tmp/meta.json", "w") as f:
+            json.dump(meta, f, indent=2)
+          
 
     - name: get-data
       metadata:
