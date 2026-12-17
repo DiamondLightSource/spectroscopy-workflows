@@ -59,6 +59,9 @@ spec:
         print(os.listdir(sessiondir))
 
   - name: test-tiled-client
+    metadata:
+        annotations:
+          workflows.diamond.ac.uk/authenticated: "true"
     script:
       image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
       volumeMounts:
