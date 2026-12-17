@@ -17,7 +17,7 @@ metadata:
       {{- .Files.Get "schema/tiled-info_ui.json" | nindent 6 }}
 
 spec:
-  entrypoint: read-data
+  entrypoint: get-data
   arguments:
     parameters:
       - name: visitdir
