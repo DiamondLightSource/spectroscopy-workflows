@@ -15,6 +15,7 @@ metadata:
       {{- .Files.Get "schema/tiled-info.json" | nindent 6 }}
     workflows.diamond.ac.uk/ui-schema: |
       {{- .Files.Get "schema/tiled-info_ui.json" | nindent 6 }}
+    workflows.diamond.ac.uk/authenticated: "true"
 
 spec:
   entrypoint: start
@@ -58,9 +59,6 @@ spec:
         print(os.listdir(sessiondir))
 
   - name: test-tiled-client
-    metadata:
-      annotations:
-        workflows.diamond.ac.uk/authenticated: "true"
     script:
       image: ghcr.io/diamondlightsource/spectroscopy-workflows:latest
       volumeMounts:
