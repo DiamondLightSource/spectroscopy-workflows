@@ -1,7 +1,6 @@
-# following the tiled-access example from workflows
-
 apiVersion: argoproj.io/v1alpha1
 kind: ClusterWorkflowTemplate
+
 metadata:
   name: p51-access-tiled-demo
   labels:
@@ -11,14 +10,14 @@ metadata:
     workflows.argoproj.io/description: |
       Launch a tiled client instance using the authenticated-workflow feature.
     workflows.diamond.ac.uk/repository: |
-        https://github.com/DiamondLightSource/spectroscopy-workflows
+      https://github.com/DiamondLightSource/spectroscopy-workflows
     workflows.diamond.ac.uk/parameter-schema: |
       {{- .Files.Get "schema/tiled-info.json" | nindent 6 }}
     workflows.diamond.ac.uk/ui-schema: |
       {{- .Files.Get "schema/tiled-info_ui.json" | nindent 6 }}
 
 spec:
-  entrypoint: launch-tiled
+  entrypoint: start
   arguments:
     parameters:
       - name: visitdir
@@ -27,8 +26,8 @@ spec:
             name: sessionspaces
             key: data_directory
       - name: tiled_id
-      - name: beamline
       - name: year
+      - name: beamline
 
   volumeClaimTemplates:
   - metadata:
@@ -39,32 +38,30 @@ spec:
         requests:
           storage: 1Gi
       storageClassName: netapp
-            
+    
   templates:
-    - name: launch-tiled
-      metadata:
-        annotations:
-          workflows.diamond.ac.uk/authenticated: "true"
+    - name: run-notebook
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [bash]
         source: |
-          echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
+          echo "{{`{{workflow.parameters.visitdir}}`}}"
 
           ipykernel install --sys-prefix --name python3 --display-name "Python 3"
-          
-          papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3 \
-          -p beamline "{{ `{{workflow.parameters.beamline}}` }}"  \
-          -p visit "{{ `{{workflow.parameters.visitdir}}` }}" \
-          -p tiled_id "{{ `{{workflow.parameters.tiled_id}}` }}"
 
-          uv run -m nbconvert --to html --output tiled-nb --output-dir /tmp /tmp/notebook.ipynb
-        env:
-          - name: HOME
-            value: /tmp
+          echo '{{ .Files.Get "notebooks/tiled-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
+          python -m papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3 \
+          -p tiled_id "{{`{{workflow.parameters.tiled_id}}`}}" \
+          -p visit "{{`{{workflow.parameters.visitdir}}`}}" \
+          -p beamline "{{`{{workflow.parameters.beamline}}`}}"
+
+          python -m nbconvert --to html --output notebook --output-dir /tmp /tmp/notebook.ipynb
+
         volumeMounts:
           - name: tmp
             mountPath: /tmp
+          - name: session
+            mountPath: "{{`{{ workflow.parameters.visitdir }}`}}"
           - name: data
             mountPath: /data
         resources:
@@ -80,13 +77,13 @@ spec:
           type: Directory
       - name: data
         hostPath:
-          path: "/dls/{{`{{workflow.parameters.beamline}}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visitdir}}`}}"
+          path: "/dls/{{`{{ workflow.parameters.beamline }}`}}/data/{{`{{workflow.parameters.year}}`}}/{{`{{workflow.parameters.visitdir}}`}}"
           type: Directory
 
       outputs:
         artifacts:
-          - name: tiled-nb
-            path: /tmp/tiled-nb.html
+          - name: notebook
+            path: /tmp/notebook.html
             archive:
               none: {}
           - name: plot
@@ -101,3 +98,9 @@ spec:
             path: /tmp/report.json
             archive:
               none: {}
+          
+    - name: start
+      dag:
+        tasks:
+          - name: run-analysis
+            template: run-notebook
