@@ -66,17 +66,25 @@ spec:
         resources:
           requests:
             cpu: 100m
-            memory: 256Mi
+            memory: 500Mi
           limits:
             cpu: "1"
-            memory: 1Gi
+            memory: 2Gi
         source: |
           import os
           from itertools import islice
-
           import httpx2 as httpx
           from tiled.client import from_uri
+          import json
+          import numpy as np
+          from tiled.client.utils import get_asset_filepaths
 
+          sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
+          beamline = "{{`{{workflow.parameters.beamline}}`}}"
+          session = sessiondir.split("-")[:-1][0]
+          tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
+
+          # tiled client
           class WorkflowsAuth(httpx.Auth):
               """No-op auth: the platform attaches the authenticated user's
               credentials to requests sent through TILED_URL, so don't attempt
@@ -90,9 +98,41 @@ spec:
               auth=WorkflowsAuth(),
           )
 
-          print(f"Connected to Tiled catalog: {client}")
-          print(f"Top-level nodes: {list(islice(client, 10))}")
+          print("Connected to Tiled catalog!")
 
+          # scan-specific data:
+
+          try:
+              scan = scandata[tiled_id]
+          except:
+              new_id = scandata.keys().first()
+              print(f"{tiled_id} not found in visit container.\n\
+                    Using most recent data instead ({new_id}).")
+              scan = scandata.values().first()
+
+          primary = scan["primary"]
+          metadata = scan.metadata
+
+          plan_args = metadata["start"]["plan_args"]
+          name = plan_args["scan_name"]
+
+          if "seq_table_uniform_scan" in name:
+            positions = np.array(plan_args["capture_positions"], dtype=float)
+            nreps = int(plan_args["num_seqtable_repeats"])
+            ntraj = int(plan_args["num_trajectory_points"])
+            nsweeps = int(plan_args["number_of_sweeps"])
+            nstep = float(plan_args["stepsize"])
+            
+          else:
+              raise NotImplementedError(f"Analysis for plan of name {name} \
+                                        not yet made.")
+          meta = {"positions": positions,
+                  "nreps": nreps,
+                  "ntraj": ntraj,
+                  "nsweeps": nsweeps,
+                  "nstep": nstep
+                  }
+          print(meta)
 
     - name: get-data
       metadata:
@@ -111,7 +151,7 @@ spec:
           sessiondir = "{{`{{workflow.parameters.visitdir}}`}}"
           beamline = "{{`{{workflow.parameters.beamline}}`}}"
           session = sessiondir.split("-")[:-1][0]
-          tiled_id = "{{`workflow.parameters.tiled_id`}}"
+          tiled_id = "{{`{{workflow.parameters.tiled_id}}`}}"
 
           import os
           from tiled.client import from_uri
