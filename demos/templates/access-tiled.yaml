@@ -46,8 +46,8 @@ spec:
             path: "tmp/message.json"
             archive:
               none: {}
-          - name: notebook-message
-            path: "tmp/notebook-message.ipynb"
+          - name: message-info
+            path: "tmp/message-info.ipynb"
             archive:
               none: {}
       script:
@@ -63,11 +63,11 @@ spec:
             mountPath: /tmp
         source: |
 
-          echo '{{ .Files.Get "notebooks/message-info.ipynb" | b64enc }}' | base64 -d > /tmp/notebook.ipynb
+          echo '{{ .Files.Get "notebooks/message-info.ipynb" | b64enc }}' | base64 -d > /tmp/message-info.ipynb
           ipykernel install --sys-prefix --name python3 --display-name "Python 3"
-          papermill /tmp/notebook.ipynb /tmp/notebook.ipynb -k python3 \
+          papermill /tmp/message-info.ipynb /tmp/message-info.ipynb -k python3 \
           -p message '{{`{{workflow.parameters.message}}`}}'
-          uv run -m nbconvert --to html --output notebook-message --output-dir /tmp /tmp/notebook-message.ipynb
+          uv run -m nbconvert --to html --output message-info --output-dir /tmp /tmp/message-info.ipynb
 
     - name: get-tiled-client
       metadata:
