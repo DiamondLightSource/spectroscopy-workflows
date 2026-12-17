@@ -61,7 +61,7 @@ spec:
         annotations:
           workflows.diamond.ac.uk/authenticated: "true"
       script:
-        image: ghcr.io/bluesky/tiled:latest
+        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: ["python"]
         resources:
           requests:
