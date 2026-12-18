@@ -64,7 +64,7 @@ spec:
         source: |
           echo '{{ .Files.Get "notebooks/message-info.ipynb" | b64enc }}' | base64 -d > /tmp/message-info.ipynb
           export JUPYTER_PATH=tmp/jupyter/share/jupyter
-          ipykernel install --prefix=/tmp/jupyter --name python3 --display-name "Python 3"
+          python -m ipykernel install --prefix=/tmp/jupyter --name python3 --display-name "Python 3"
           papermill /tmp/message-info.ipynb /tmp/message-info.ipynb -k python3 \
           -p message '{{`{{workflow.parameters.message}}`}}'
           uv run -m nbconvert --to html --output message-info --output-dir /tmp /tmp/message-info.ipynb
