@@ -1,6 +1,5 @@
 apiVersion: argoproj.io/v1alpha1
 kind: ClusterWorkflowTemplate
-
 metadata:
   name: p51-access-tiled-demo
   labels:
@@ -13,7 +12,7 @@ metadata:
       https://github.com/DiamondLightSource/spectroscopy-workflows
 
 spec:
-  entrypoint: start
+  entrypoint: get-message
   arguments:
     parameters:
       - name: visitdir
@@ -22,62 +21,28 @@ spec:
             name: sessionspaces
             key: data_directory
       - name: message
-  volumes:
-    - name: session
-      hostPath:
-        path: "{{`{{workflow.parameters.visitdir}}`}}"
-
   volumeClaimTemplates:
-  - metadata:
-      name: tmp
-    spec:
-      accessModes: ["ReadWriteOnce"]
-      resources:
-        requests:
-          storage: 1Gi
-      storageClassName: netapp
-    
+    - metadata:
+        name: tmp
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+        storageClassName: netapp
+      
   templates:
-
-    - name: parse-message
-      outputs:
-        artifacts:
-          - name: meta
-            path: "tmp/message.json"
-            archive:
-              none: {}
-          - name: message-info
-            path: "tmp/message-info.html"
-            archive:
-              none: {}
-      volumes:
-      - name: session
-        hostPath:
-          path: "{{`{{ workflow.parameters.visitdir }}`}}"
-          type: Directory
-
+    - name: get-message
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [bash]
-        resources:
-          requests:
-            cpu: 100m
-            memory: 500Mi
-          limits:
-            cpu: "1"
-            memory: 2Gi
-        volumeMounts:
-          - name: tmp
-            mountPath: /tmp
-          - name: session
-            mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
         source: |
           echo '{{ .Files.Get "notebooks/message-info.ipynb" | b64enc }}' | base64 -d > /tmp/message-info.ipynb
 
-          python -m ipykernel install --prefix /tmp/jupyter --name python3 --display-name "Python 3"
-          papermill /tmp/message-info.ipynb /tmp/message-info.ipynb -k python3 \
-          -p message '{{`{{workflow.parameters.message}}`}}'
-          uv run -m nbconvert --to html --output message-info --output-dir /tmp /tmp/message-info.ipynb
+            python -m ipykernel install --prefix /tmp/jupyter --name python3 --display-name "Python 3"
+            papermill /tmp/message-info.ipynb /tmp/message-info.ipynb -k python3 \
+            -p message '{{`{{workflow.parameters.message}}`}}'
+            uv run -m nbconvert --to html --output message-info --output-dir /tmp /tmp/message-info.ipynb
         env:
           - name: JUPYTER_PATH
             value: /tmp/jupyter/share/jupyter
@@ -89,109 +54,25 @@ spec:
             value: /tmp/jupyter/runtime
           - name: IPYTHONDIR
             value: /tmp/ipython
-
-    - name: get-tiled-client
-      metadata:
-        annotations:
-          workflows.diamond.ac.uk/authenticated: "true"
-      outputs:
-        artifacts:
-          - name: data
-            path: "/tmp/data.json"
-            archive:
-              none: {}
-      script:
-        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
-        command: ["python"]
-        resources:
-          requests:
-            cpu: 100m
-            memory: 500Mi
-          limits:
-            cpu: "1"
-            memory: 2Gi
         volumeMounts:
           - name: tmp
             mountPath: /tmp
-        source: |
+          - name: session
+            mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
+        resources:
+          requests:
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+      volumes:
+      - name: session
+        hostPath:
+          path: "{{`{{workflow.parameters.visitdir}}`}}"
+          type: Directory
+      outputs:
+        artifacts:
+          - name: message-info
+            path: /tmp/message-info.html
+          - name: meta
+            path: /tmp/message.json
 
-          import os
-          from itertools import islice
-          import httpx2 as httpx
-          from tiled.client import from_uri
-          import json
-          import numpy as np
-          from tiled.client.utils import get_asset_filepaths
-
-          visitdir = "{{`{{workflow.parameters.visitdir}}`}}"
-          meta = json.loads("/tmp/message.json")
-          beamline = meta["beamline"]
-          proposal = meta["proposal"]
-          sessiondir = f"{proposal}-{meta['visit']}"
-          tiled_id = meta["uid"] 
-
-          # tiled client
-          class WorkflowsAuth(httpx.Auth):
-              """No-op auth: the platform attaches the authenticated user's
-              credentials to requests sent through TILED_URL, so don't attempt
-              a separate login flow."""
-
-              def auth_flow(self, request):
-                  yield request
-
-          client = from_uri(
-              os.environ["TILED_URL"],
-              auth=WorkflowsAuth(),
-          )
-
-          print("Connected to Tiled catalog!")
-
-          # scan-specific data:
-          scandata = client[f"{beamline}/{proposal}/{sessiondir}"]
-
-          try:
-              scan = scandata[tiled_id]
-          except:
-              new_id = scandata.keys().first()
-              print(f"{tiled_id} not found in visit container.\n\
-                    Using most recent data instead ({new_id}).")
-              scan = scandata.values().first()
-
-          primary = scan["primary"]
-          metadata = scan.metadata
-
-          plan_args = metadata["start"]["plan_args"]
-          name = plan_args["scan_name"]
-
-          if "seq_table_uniform_scan" in name:
-            positions = np.array(plan_args["capture_positions"], dtype=float)
-            nreps = int(plan_args["num_seqtable_repeats"])
-            ntraj = int(plan_args["num_trajectory_points"])
-            nsweeps = int(plan_args["number_of_sweeps"])
-            nstep = float(plan_args["stepsize"])
-            
-          else:
-              raise NotImplementedError(f"Analysis for plan of name {name} \
-                                        not yet made.")
-
-          scan_meta = {"positions": positions.tolist(),
-                  "nreps": nreps,
-                  "ntraj": ntraj,
-                  "nsweeps": nsweeps,
-                  "nstep": nstep
-                  }
-
-          with open("/tmp/data.json", "w") as f:
-            json.dump(scan_meta, f, indent=2)
-
-      # to do: mount session dir, see if can read the p51- panda h5 files and add them
-      # to json output.
-
-    - name: start
-      dag:
-        tasks:
-          - name: read-stop-message
-            template: parse-message
-          - name: read-tiled-info
-            template: get-tiled-client
-            depends: read-stop-message
