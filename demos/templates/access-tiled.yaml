@@ -71,6 +71,14 @@ spec:
         env:
           - name: HOME
             value: /tmp
+          - name: JUPYTER_CONFIG_DIR
+            value: /tmp/jupyter/config
+          - name: JUPYTER_DATA_DIR
+            value: /tmp/jupyter/data
+          - name: JUPYTER_RUNTIME_DIR
+            value: /tmp/jupyter/runtime
+          - name: IPYTHONDIR
+            value: /tmp/ipython
 
     - name: get-tiled-client
       metadata:
