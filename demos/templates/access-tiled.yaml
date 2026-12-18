@@ -90,17 +90,25 @@ spec:
             path: /tmp/tiled-meta.json
             archive:
               none: {}
+      volumes:
+      - name: session
+        hostPath:
+          path: "{{`{{workflow.parameters.visitdir}}`}}"
+          type: Directory
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [python]
-        resources:
-          requests:
-            memory: 500Mi
-          limits:
-            memory: 1Gi
         volumeMounts:
           - name: tmp
             mountPath: /tmp
+          - name: session
+            mountPath: "{{`{{workflow.parameters.visitdir}}`}}"
+        resources:
+          requests:
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+    
         source: | 
           import os
           import httpx2 as httpx
@@ -179,6 +187,7 @@ spec:
           meta = {"path_x": xpath, "path_y": ypath,
                   "name_x": filename_x, "name_y": filename_y,
                   "tiled_id": tiled_key}
+
           with open("tiled-meta.json", "w") as f:
             json.dump(meta, f, indent=2)
 
