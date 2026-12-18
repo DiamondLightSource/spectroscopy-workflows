@@ -86,8 +86,8 @@ spec:
           workflows.diamond.ac.uk/authenticated: "true"
       outputs:
         artifacts:
-          - name: data
-            path: /tmp/data.json
+          - name: tiled-meta
+            path: /tmp/tiled-meta.json
             archive:
               none: {}
       script:
@@ -113,11 +113,18 @@ spec:
 
           with open("/tmp/message.json", "r") as f:
             meta = json.loads(f.read())
-            
-          beamline = meta["beamline"]
+
           proposal = meta["proposal"]
-          sessiondir = f"{proposal}-{meta['visit']}"
-          tiled_id = meta["uid"] 
+          visit = meta["visit"]
+          uid = meta["uid"]
+          scan_file = meta["scan_file"]
+          beamline = meta["beamline"]
+          plan_name = meta["plan_name"]
+          blueapi_id = meta["blueapi_task_id"]
+
+          plan_args = meta["plan_args"]
+
+          sessiondir = f"{proposal}-{visit}"
 
           # tiled client
           class WorkflowsAuth(httpx.Auth):
@@ -138,40 +145,41 @@ spec:
           # scan-specific data:
           scandata = client[f"{beamline}/{proposal}/{sessiondir}"]
 
+          # get relevant tiled entry from the scan data container:
+          tiled_entry = scandata.search(FullText(blueapi_id))
+          tiled_key = tiled_entry.keys().first()
           try:
-              scan = scandata[tiled_id]
+              scan_data = scandata[tiled_entry.keys().first()]["primary"]
           except:
-              new_id = scandata.keys().first()
-              print(f"{tiled_id} not found in visit container.\n\
-                    Using most recent data instead ({new_id}).")
-              scan = scandata.values().first()
+              raise AttributeError("Relevant data has not been written to tiled for this scan.")
+          
+          # search for x and y data:
+          xname = "inenc-1-val_dataset"
+          yname = "fmc_in-val1_dataset"
 
-          primary = scan["primary"]
-          metadata = scan.metadata
+          if (xname not in scan_data.keys()[:]) or (yname not in scan_data.keys()[:]):
+              raise AttributeError("X/Y data not found.")
 
-          plan_args = metadata["start"]["plan_args"]
-          name = plan_args["scan_name"]
+          x = scan_data[xname]
+          y = scan_data[yname]
 
-          if "seq_table_uniform_scan" in name:
-            positions = np.array(plan_args["capture_positions"], dtype=float)
-            nreps = int(plan_args["num_seqtable_repeats"])
-            ntraj = int(plan_args["num_trajectory_points"])
-            nsweeps = int(plan_args["number_of_sweeps"])
-            nstep = float(plan_args["stepsize"])
-            
-          else:
-              raise NotImplementedError(f"Analysis for plan of name {name} \
-                                        not yet made.")
+          xpath = get_asset_filepaths(x)
+          ypath = get_asset_filepaths(y)
 
-          scan_meta = {"positions": positions.tolist(),
-                  "nreps": nreps,
-                  "ntraj": ntraj,
-                  "nsweeps": nsweeps,
-                  "nstep": nstep
-                  }
+          print(f"Found {xname} with shape {x.shape} and filepath {xpath}")
+          print(f"Found {yname} with shape {y.shape} and filepath {ypath}")
 
-          with open("/tmp/data.json", "w") as f:
-            json.dump(scan_meta, f, indent=2)
+          filename_x = xpath.split("/")[-1]
+          filename_y = ypath.split("/")[-1]
+
+
+          # save these paths to metadata, mount in next step:
+
+          meta = {"path_x": xpath, "path_y": ypath,
+                  "name_x": filename_x, "name_y": filename_y,
+                  "tiled_id": tiled_key}
+          with open("tiled-meta.json", "w") as f:
+            json.dump(meta, f, indent=2)
 
     - name: start-workflow
       dag:
