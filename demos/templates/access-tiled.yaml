@@ -12,7 +12,7 @@ metadata:
       https://github.com/DiamondLightSource/spectroscopy-workflows
 
 spec:
-  entrypoint: get-message
+  entrypoint: start-workflow
   arguments:
     parameters:
       - name: visitdir
@@ -79,4 +79,108 @@ spec:
             path: /tmp/message.json
             archive:
               none: {}
+
+    - name: get-tiled-data
+      metadata:
+        annotations:
+          workflows.diamond.ac.uk/authenticated: "true"
+      outputs:
+        artifacts:
+          - name: data
+            path: /tmp/data.json
+            archive:
+              none: {}
+      volumes:
+      - name: session
+        hostPath:
+          path: "{{`{{workflow.parameters.visitdir}}`}}"
+          type: Directory
+      script:
+        image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
+        command: [python]
+        resources:
+          requests:
+            memory: 500Mi
+          limits:
+            memory: 1Gi
+        volumeMounts:
+          - name: tmp
+            mountPath: /tmp
+        source: | 
+          import os
+          import httpx2 as httpx
+          from tiled.client import from_uri
+          import json
+          import numpy as np
+          from tiled.client.utils import get_asset_filepaths
+
+          visitdir = "{{`{{workflow.parameters.visitdir}}`}}"
+          meta = json.loads("/tmp/message.json")
+          beamline = meta["beamline"]
+          proposal = meta["proposal"]
+          sessiondir = f"{proposal}-{meta['visit']}"
+          tiled_id = meta["uid"] 
+
+          # tiled client
+          class WorkflowsAuth(httpx.Auth):
+              """No-op auth: the platform attaches the authenticated user's
+              credentials to requests sent through TILED_URL, so don't attempt
+              a separate login flow."""
+
+              def auth_flow(self, request):
+                  yield request
+
+          client = from_uri(
+              os.environ["TILED_URL"],
+              auth=WorkflowsAuth(),
+          )
+
+          print("Connected to Tiled catalog!")
+
+          # scan-specific data:
+          scandata = client[f"{beamline}/{proposal}/{sessiondir}"]
+
+          try:
+              scan = scandata[tiled_id]
+          except:
+              new_id = scandata.keys().first()
+              print(f"{tiled_id} not found in visit container.\n\
+                    Using most recent data instead ({new_id}).")
+              scan = scandata.values().first()
+
+          primary = scan["primary"]
+          metadata = scan.metadata
+
+          plan_args = metadata["start"]["plan_args"]
+          name = plan_args["scan_name"]
+
+          if "seq_table_uniform_scan" in name:
+            positions = np.array(plan_args["capture_positions"], dtype=float)
+            nreps = int(plan_args["num_seqtable_repeats"])
+            ntraj = int(plan_args["num_trajectory_points"])
+            nsweeps = int(plan_args["number_of_sweeps"])
+            nstep = float(plan_args["stepsize"])
+            
+          else:
+              raise NotImplementedError(f"Analysis for plan of name {name} \
+                                        not yet made.")
+
+          scan_meta = {"positions": positions.tolist(),
+                  "nreps": nreps,
+                  "ntraj": ntraj,
+                  "nsweeps": nsweeps,
+                  "nstep": nstep
+                  }
+
+          with open("/tmp/data.json", "w") as f:
+            json.dump(scan_meta, f, indent=2)
+
+    - name: start-workflow
+      dag:
+        tasks:
+          - name: get-message
+            template: get-message
+          - name: get-tiled-data
+            template: get-tiled-data
+            depends: get-message
 
