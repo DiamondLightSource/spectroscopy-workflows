@@ -171,9 +171,8 @@ spec:
           print(f"Found {xname} with shape {x.shape} and filepath {xpath}")
           print(f"Found {yname} with shape {y.shape} and filepath {ypath}")
 
-          filename_x = xpath.split("/")[-1]
-          filename_y = ypath.split("/")[-1]
-
+          filename_x = str(xpath[0]).split("/")[-1]
+          filename_y = str(ypath[0]).split("/")[-1]
 
           # save these paths to metadata, mount in next step:
 
