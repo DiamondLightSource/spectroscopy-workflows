@@ -47,7 +47,7 @@ spec:
             archive:
               none: {}
           - name: message-info
-            path: "tmp/message-info.ipynb"
+            path: "tmp/message-info.html"
             archive:
               none: {}
       script:
@@ -69,6 +69,8 @@ spec:
           -p message '{{`{{workflow.parameters.message}}`}}'
           uv run -m nbconvert --to html --output message-info --output-dir /tmp /tmp/message-info.ipynb
         env:
+          - name: JUPYTER_PATH
+            value: /tmp/jupyter/share/jupyter
           - name: JUPYTER_CONFIG_DIR
             value: /tmp/jupyter/config
           - name: JUPYTER_DATA_DIR
