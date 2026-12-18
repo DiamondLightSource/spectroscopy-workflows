@@ -73,6 +73,10 @@ spec:
         artifacts:
           - name: message-info
             path: /tmp/message-info.html
+            archive:
+              none: {}
           - name: meta
             path: /tmp/message.json
+            archive:
+              none: {}
 
