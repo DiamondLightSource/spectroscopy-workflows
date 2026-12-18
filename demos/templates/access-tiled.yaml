@@ -110,7 +110,10 @@ spec:
           from tiled.client.utils import get_asset_filepaths
 
           visitdir = "{{`{{workflow.parameters.visitdir}}`}}"
-          meta = json.loads("/tmp/message.json")
+
+          with open("/tmp/message.json", "r") as f:
+            meta = json.loads(f.read())
+            
           beamline = meta["beamline"]
           proposal = meta["proposal"]
           sessiondir = f"{proposal}-{meta['visit']}"
