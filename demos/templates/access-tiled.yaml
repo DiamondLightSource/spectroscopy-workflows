@@ -107,6 +107,8 @@ spec:
           from tiled.client import from_uri
           import json
           import numpy as np
+          from tiled.queries import FullText
+          import h5py
           from tiled.client.utils import get_asset_filepaths
 
           visitdir = "{{`{{workflow.parameters.visitdir}}`}}"
