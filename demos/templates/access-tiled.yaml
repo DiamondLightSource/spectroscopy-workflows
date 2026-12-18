@@ -90,11 +90,6 @@ spec:
             path: /tmp/data.json
             archive:
               none: {}
-      volumes:
-      - name: session
-        hostPath:
-          path: "{{`{{workflow.parameters.visitdir}}`}}"
-          type: Directory
       script:
         image: ghcr.io/diamondlightsource/spectroscopy-workflows/tiled:latest
         command: [python]
