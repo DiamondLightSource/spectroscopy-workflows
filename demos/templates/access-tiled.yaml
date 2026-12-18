@@ -64,7 +64,7 @@ spec:
         source: |
           echo '{{ .Files.Get "notebooks/message-info.ipynb" | b64enc }}' | base64 -d > /tmp/message
           export IPYTHONDIR=/tmp/ipython
-          mkdir -p $PYTHONDIR
+          mkdir -p $IPYTHONDIR
           export JUPYTER_DATA_DIR=/tmp/jupyter/share/jupyter
           python -m ipykernel install --prefix=/tmp/jupyter --name python3 --display-name "Python 3"
           papermill /tmp/message-info.ipynb /tmp/message-info.ipynb -k python3 \
